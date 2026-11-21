@@ -160,6 +160,10 @@ _ASKS_FOR_DRINK = re.compile(
 _MENU_LIST_QUESTION = re.compile(
     r"(?:어떤|무슨|뭔|뭣|뭐)\s*메뉴|메뉴\s*(?:가|는|좀)?\s*(?:뭐|뭣|어떤|있|알려|추천|말해)"
     r"|뭐\s*(?:가\s*)?(?:있|팔|파)|추천")
+# "아아"를 STT가 "아"로 줄여 적은 주문 ("아 한 잔이요", "아한 잔 주세요", "아 하나요")
+_AA_ORDER = re.compile(
+    r"^아{1,2}\s*(하나|한(?=\s*잔)|두(?=\s*잔)|세(?=\s*잔))\s*(?:잔)?\s*(?:이요|요|주세요|줘|만)?[.?!\s]*$")
+_AA_QTY = {"하나": 1, "한": 1, "두": 2, "세": 3}
 # 따뜻하게 달라는 옵션 말 ("따뜻하게", "뜨거운 걸로", "핫으로")
 _HOT_WORDS = re.compile(r"따뜻|따듯|뜨거|뜨겁|따끈|핫|(?i:hot)")
 # 아이스로 달라는 옵션 말 ("아이스로요", "차갑게요", "시원한 걸로")
@@ -821,6 +825,11 @@ class DialogEngine:
         """
         if self._state is not State.ORDERING or any(a.type != "unknown" for a in acts):
             return acts
+        aa = _AA_ORDER.match(text.strip())
+        if aa and self._matcher.match("아아").decision == "accept":
+            # "아아 한 잔이요"를 STT가 "아 한 잔이요"·"아한 잔 주세요"로 적었다
+            # (2026-11-22 시연 준비). 메뉴 말 없이 "아" + 수량뿐이면 아아(아이스 아메리카노)다
+            return [Act("add_item", menu_text="아아", qty=_AA_QTY.get(aa[1], 1))]
         compact = _SPACES_PUNCT.sub("", text)
         if not compact or len(compact) > RESCUE_MAX_CHARS:
             return acts
