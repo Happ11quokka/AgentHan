@@ -171,6 +171,7 @@ def test_a_taste_answer_drops_hedges_and_pushy_tails() -> None:
 def test_saying_a_taste_is_not_strong_needs_a_source() -> None:
     """"보르시 매워요?" → "그렇게 맵진 않아요"는 설명에 없는 말이다(2026-11-22 라이브 확인)."""
     facts = ("가게: 한양케이크", "메뉴 보르시 | 가격 9,500원 | 설명: 비트로 붉게 끓인 수프")
-    said = AnswerReply("answer", say="비트로 끓인 수프라 그렇게 맵진 않아요.", evidence="비트로 붉게 끓인 수프")
+    said = AnswerReply("answer", say="비트로 끓인 수프라 그렇게 맵진 않아요.",
+                       evidence="비트로 붉게 끓인 수프")
     reply = checked(said, AnswerRequest("보르시 매워요?", facts))
     assert (reply.kind, reply.reason) == ("unsure", "denies")
