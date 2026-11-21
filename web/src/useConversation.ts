@@ -14,6 +14,8 @@ const SAY_ACTION = "chat.say";
 export const REPORT_POLL_MS = 60_000;
 /** 메뉴판 사진으로 올린 메뉴의 설명·사진을 채우는 동안 메뉴 탭을 다시 읽는 간격. */
 export const FILL_POLL_MS = 1000;
+/** 채우기가 끝난 뒤 메뉴 탭을 한 번 더 읽는 때(ms): 마지막 순서 바꾸기까지 보이게. */
+const AFTER_FILL_MS = [1_500, 4_000];
 
 /** 주소에 ?menu=empty가 있으면 메뉴를 비운 가게로 새 대화를 연다(시연: 메뉴판 사진으로 채우기). */
 /**
@@ -385,6 +387,31 @@ export function useConversation(api: AssistantApi, reportPollMs: number = REPORT
   // 메뉴판 사진으로 올린 메뉴는 설명·흰 배경 사진을 뒤에서 채운다. 채우는 칸이 남아 있는 동안만
   // 메뉴 탭을 자주 다시 읽어 채워지는 모습을 보인다. 실패는 조용히 넘긴다.
   const filling = Boolean(place?.menu.some((m) => m.filling?.length));
+  // 채우기가 끝난 뒤에도 몇 번 더 읽는다: 서버가 마지막에 메뉴 순서를 바꾼다(사진 있는 메뉴 먼저,
+  // 2026-11-22). 채우는 칸이 없어지자마자 멈추면 그 순서가 새로 고침 전까지 안 보였다.
+  const wasFilling = useRef(false);
+  useEffect(() => {
+    if (filling) {
+      wasFilling.current = true;
+      return;
+    }
+    if (!sessionId || !wasFilling.current) return;
+    wasFilling.current = false;
+    const timers = AFTER_FILL_MS.map((ms) =>
+      setTimeout(() => {
+        if (inFlight.current) return;
+        api
+          .view(sessionId)
+          .then((view) => {
+            if (inFlight.current) return;
+            setPlace(view.place);
+            setPending(view.pending);
+          })
+          .catch(() => undefined);
+      }, ms),
+    );
+    return () => timers.forEach(clearTimeout);
+  }, [api, sessionId, filling]);
   useEffect(() => {
     if (!sessionId || !filling) return;
     const timer = setInterval(() => {

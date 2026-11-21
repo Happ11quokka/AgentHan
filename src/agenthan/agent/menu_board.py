@@ -705,6 +705,9 @@ def fill_all(
         # 채울 칸이 없어 jobs에 없을 수 있다(2026-11-21 '3 menus'인데 사진은 4장): 함께 센다.
         touched = list({j.menu_id: j for j in [*jobs, *(no_photo or [])]}.values())
         log.info("menu board fill %.2fs for %d menus", time.monotonic() - started, len(touched))
+        # 순서 바꾸기는 '채우는 중' 표시를 지우기 전에:
+        # 화면은 채우는 칸이 남아 있는 동안 다시 읽는다
+        photos_first(store)
         # 남은 '채우는 중' 표시는 지운다(실패한 칸이 영원히 돌지 않게). 찾은 사진이 예상 못 한
         # 오류로 죽은 메뉴도.
         for job in touched:
@@ -714,7 +717,6 @@ def fill_all(
                 )
             except DummyStoreError:
                 pass
-        photos_first(store)
 
     return run
 
