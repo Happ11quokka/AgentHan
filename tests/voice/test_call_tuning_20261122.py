@@ -311,3 +311,40 @@ def test_an_iced_option_goes_to_the_iced_menu() -> None:
     r = engine.handle("아메리카노 하나 아이스로요", NOW)
     lines = [(line.item.name_ko, line.request) for line in r.cart.lines]
     assert lines == [("아이스 아메리카노", "")]
+
+
+# ---------------------------------------------------------------- 8. 메뉴 71개 가게의 맛 질문
+# 같은 날 06:50 실통화: "매도빅은 많이 달아요"에 "그건 제가 정확히 모르겠어요"(no_evidence).
+# 메뉴가 40개를 넘으면 자료는 지금 말하는 메뉴만 자세히 주는데, NLU보다 먼저 부른 답변기는
+# 메뉴를 몰라 설명 없이 물었다. 질문 글에서 메뉴 이름을 찾아 그 메뉴를 자세히 준다
+
+
+class _Capture:
+    def __init__(self) -> None:
+        self.requests: list[AnswerRequest] = []
+
+    def answer(self, request: AnswerRequest) -> AnswerReply:
+        self.requests.append(request)
+        return AnswerReply("unsure")
+
+
+def test_a_big_store_gives_the_answerer_the_menu_named_in_the_question() -> None:
+    cake = MenuItem("m1", "메도빅", 7500, "꿀을 넣은 얇은 시트와 크림을 쌓은 러시아 꿀 케이크")
+    many = [cake] + [MenuItem(f"x{i}", f"음료{i}", 5000, f"음료 {i}번 설명") for i in range(60)]
+
+    class _Big(_IcedStore):
+        def list_menu(self) -> list[MenuItem]:
+            return list(many)
+
+        def get_menu(self, menu_id: str) -> MenuItem | None:
+            return next((m for m in many if m.id == menu_id), None)
+
+    capture = _Capture()
+    nlu = _Nlu({"매도빅은 많이 달아요.": [Act("ask_other", free_text="매도빅은 많이 달아요.")]})
+    engine = DialogEngine(_Big(), nlu, StoreConfig.from_fixture(),  # type: ignore[arg-type]
+                          order_id="o-big", answerer=capture)  # type: ignore[arg-type]
+    engine.start(NOW)
+    engine.handle("매도빅은 많이 달아요.", NOW)
+    facts = " ".join(capture.requests[-1].facts)
+    assert "꿀을 넣은 얇은 시트" in facts
+    assert capture.requests[-1].focus == "메도빅"

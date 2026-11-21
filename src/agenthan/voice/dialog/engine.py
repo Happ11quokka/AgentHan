@@ -1519,6 +1519,14 @@ class DialogEngine:
         if self._facts_reviews is None:
             self._facts_reviews = tuple(self._store.recent_reviews(REVIEWS_FOR_FACTS))
         notes = self._knowledge if isinstance(self._knowledge, Notes) else None
+        if item is None:
+            # 메뉴가 많으면(`FULL_FACTS_MENUS` 넘게) 자료는 지금 말하는 메뉴만 자세히 준다. NLU보다
+            # 먼저 부르는 답변기(`_start_answer_early`)는 메뉴를 몰라 설명 없이 물었다
+            # ("매도빅은 많이 달아요" → no_evidence, 메뉴판으로 올린 71개 가게, 2026-11-22).
+            # 질문 글에서 메뉴 이름을 찾아 그 메뉴를 자세히 준다
+            found = self._matcher.match(question)
+            if found.decision in ("accept", "confirm") and found.item is not None:
+                item = found.item
         facts = store_facts(self._config, self._menu, self._facts_reviews, notes,
                             focus_id=item.id if item else "")
         return AnswerRequest(question, facts, focus=item.name_ko if item else "",
