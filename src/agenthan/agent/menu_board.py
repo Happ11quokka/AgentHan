@@ -579,7 +579,8 @@ def register(store: DummyStore, items: list[BoardItem], knowledge: StoreKnowledg
             # 외국 음식 사전: 모델 없이 한국어 이름·원어 이름·설명을 바로 쓴다. 한글로 적힌
             # 이름은 사장님 표기를 그대로 둔다(블리니를 사전 표기 블린으로 바꾸지 않음).
             korean = bool(re.search(r"[가-힣]", item.name))
-            name = item.name if korean else dish.ko
+            # 첫소리 하나를 잘못 읽어 사전으로 바로잡은 이름(베도빅 → 메도빅)은 사전 이름으로
+            name = item.name if korean and dish_glossary.exact(item.name) else dish.ko
             renamed = name != item.name
             rows.append(
                 (

@@ -1092,3 +1092,20 @@ def test_a_dash_or_a_grouped_number_in_the_answer_still_reads():
     text = '```json\n{"items": [{"name": "콜드브루", "price": -, "iced": 5,500}]}\n```'
     expected = {"items": [{"name": "콜드브루", "price": None, "iced": 5500}]}
     assert menu_board.loose_json(text) == expected
+
+
+def test_a_name_misread_by_one_initial_consonant_is_snapped_to_the_glossary(tmp_path):
+    """2026-11-22 사장님 메뉴판: 사진 이름표의 "베도빅"(메뉴판 글씨 오타·ㅁ/ㅂ 혼동)이 메뉴 이름으로
+    올라가 전화에서 "메도빅"이 바로 안 맞았다. 사전 이름과 한 음절 첫소리만 다르면 바로잡는다."""
+    from agenthan.agent import dish_glossary
+
+    assert dish_glossary.lookup("베도빅").ko == "메도빅"
+    assert dish_glossary.lookup("메도빅").ko == "메도빅"
+    assert dish_glossary.lookup("메도박") is None  # 가운뎃소리가 다르면 아니다
+    assert dish_glossary.lookup("아메리카노") is None
+    store = DummyStore(tmp_path / "store.json")
+    store.write({"shop": {"name": "베이커리"}, "menus": [], "reviews": []})
+    menu_board.register(store, [menu_board.BoardItem("베도빅", 7500, None, "꿀 케이크"),
+                                menu_board.BoardItem("블리니", 9000, None)], KNOWLEDGE)
+    names = [m["name"] for m in store.read()["menus"]]
+    assert names == ["메도빅", "블리니"]  # 바로잡은 것만 사전 이름, 정확히 맞은 한글은 그대로

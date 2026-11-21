@@ -157,12 +157,21 @@ class MenuMatcher:
             return MatchResult("reject", score=score)
 
         top, item, corroborated = ranked[0]
-        close = [m for s, m, _ in ranked[1:2] if s >= self._reject_below and top - s < self._margin]
+        whole = self._whole_name(menu_text or menu_guess)
+        close = [m for s, m, _ in ranked[1:2] if s >= self._reject_below and top - s < self._margin
+                 # 말한 글이 1등 메뉴 이름 전체와 같으면 2등이 부분 일치로 비겨도 묻지 않는다
+                 # ("아이스 아메리카노" ↔ 아메리카노, 2026-11-22)
+                 and not (item.id in whole and m.id not in whole)]
         if close:
             return self._choose((item, *close), top)
         if top >= self._accept_at and (corroborated or not self._fuzzy_accept_needs_guess):
             return self._single("accept", item, top)
         return self._single("confirm", item, top)
+
+    def _whole_name(self, text: str) -> set[str]:
+        """말한 글(꼬리를 뗀 형태들 중 하나)이 이름·별칭 전체와 글자 그대로 같은 메뉴 id들."""
+        forms = set(query_forms(text))
+        return {item.id for item in self._menu if self._names[item.id] & forms}
 
     def _cut_off(self, text: str, guess: str) -> MenuItem | None:
         """NLU가 메뉴 말을 앞부분만 잘라 낸 경우의 메뉴.
@@ -200,7 +209,10 @@ class MenuMatcher:
             if agreed:
                 score = min(1.0, score + self._guess_bonus)
             scored.append((score, item, exact or agreed))
-        return sorted(scored, key=lambda row: row[0], reverse=True)
+        # 같은 점수면 이름 전체가 말한 글과 같은 메뉴가 앞
+        # ("아이스 아메리카노": 아메리카노는 부분 일치)
+        whole = {item.id for item in self._menu if self._names[item.id] & set(forms)}
+        return sorted(scored, key=lambda row: (row[0], row[1].id in whole), reverse=True)
 
     @staticmethod
     def _single(decision: MatchDecision, item: MenuItem, score: float) -> MatchResult:
