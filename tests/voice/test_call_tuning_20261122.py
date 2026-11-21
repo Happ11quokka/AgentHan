@@ -537,3 +537,30 @@ def test_the_demo_script_runs_end_to_end() -> None:
     assert "메도빅 하나, 머랭롤 하나, 아메리카노 한 잔" in readback
     assert "3,000원 빼고 모두 17,500원이에요." in readback
     assert engine.handle("네", NOW).order is not None
+
+
+def test_aa_shortened_by_stt_is_still_iced_americano() -> None:
+    """CLOVA STT가 "아아 한 잔이요"를 "아 한 잔이요"·"아한 잔 주세요"·"아하나요"로 줄여 적었다
+    (시연 준비, 합성 음성으로 세 번 다). 메뉴 말 없이 "아" + 수량뿐이면 아아로 받는다.
+    "아 네"는 아니다."""
+    menu = [MenuItem("a", "아메리카노", 4500), MenuItem("b", "아이스 아메리카노", 5000)]
+
+    class _Store(_IcedStore):
+        def list_menu(self) -> list[MenuItem]:
+            return list(menu)
+
+        def get_menu(self, menu_id: str) -> MenuItem | None:
+            return next((m for m in menu if m.id == menu_id), None)
+
+    cases = (("아 한 잔이요", 1), ("아한 잔 주세요", 1), ("아하나요", 1), ("아아 두 잔요", 2))
+    for said, qty in cases:
+        engine = DialogEngine(_Store(), _Nlu({}), StoreConfig.from_fixture(),  # type: ignore[arg-type]
+                              order_id="o-aa")
+        engine.start(NOW)
+        r = engine.handle(said, NOW)
+        assert [(line.item.name_ko, line.qty) for line in r.cart.lines] == [
+            ("아이스 아메리카노", qty)], said
+    engine = DialogEngine(_Store(), _Nlu({}), StoreConfig.from_fixture(),  # type: ignore[arg-type]
+                          order_id="o-aa")
+    engine.start(NOW)
+    assert not engine.handle("아 네", NOW).cart.lines
