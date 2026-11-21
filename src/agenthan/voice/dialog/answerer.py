@@ -28,6 +28,7 @@ from typing import Literal, Protocol, runtime_checkable
 
 from agenthan.core.contracts import MenuItem, Review
 from agenthan.voice.dialog import templates
+from agenthan.voice.hangul import has_batchim
 from agenthan.voice.store_config import RequiredOption, StoreConfig
 
 AnswerKind = Literal["answer", "unsure", "not_question"]
@@ -160,6 +161,8 @@ _PUSHY = re.compile(r"드셔\s*보|추천\s*드려요|어떠세요|어떠실까�
 # 문장째 버리면 답이 없어지므로 그 마디만 뗀다 (2026-11-22 "메도빅 많이 달아요?")
 _HEDGE = re.compile(r"(이)?(?:지만|는데|나)?,?\s*(?:사람마다|개인에 따라|개인차)[^.?!]*")
 _GENERALLY = re.compile(r"\s*일반적으로\s*")
+# 받침 없는 말 뒤 "에요"는 "예요"("케이크에요" → "케이크예요"). "이에요"·"아니에요"는 그대로
+_YEYO = re.compile(r"([가-힣])에요(?=[.?!\s]|$)")
 # 한 문장 끝에 붙은 권하는 말("…촉촉하다고 하니 참고 부탁드려요")은 그 꼬리만 고친다
 _PUSHY_TAIL = re.compile(r"(다고|라고) 하니 참고 (?:부탁드려요|해\s*주세요|하세요)\.")
 # 메뉴 이름만 늘어놓은 답("○○, ○○ 있어요")에서 이름을 빼고 남아도 되는 말
@@ -211,6 +214,8 @@ def checked(reply: AnswerReply, request: AnswerRequest) -> AnswerReply:
     say = _GENERALLY.sub(" ", _HEDGE.sub(lambda m: "이에요" if m[1] else "", say)).strip()
     say = re.sub(r"(?<=[가-힣])\s+(?=[.?!])", "", say)
     say = re.sub(r"([.?!])(?:\s*[.?!])+", r"\1", say)  # 마디를 떼고 남은 겹친 마침표
+    say = _YEYO.sub(
+        lambda m: m[1] + ("에요" if m[1] in "이니" or has_batchim(m[1]) else "예요"), say)
     if say and say[-1] not in ".?!":
         say += "."
     say = _PUSHY_TAIL.sub(r"\1 하세요.", say)

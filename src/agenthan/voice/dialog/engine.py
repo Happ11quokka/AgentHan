@@ -824,6 +824,9 @@ class DialogEngine:
         compact = _SPACES_PUNCT.sub("", text)
         if not compact or len(compact) > RESCUE_MAX_CHARS:
             return acts
+        if _QUESTION_CUE.search(text):
+            # "메도빅이 뭐예요?"(7자)를 주문으로 담았다(2026-11-22 시연 대본). 묻는 말은 질문으로
+            return acts
         if self._matcher.match(text, "").decision not in ("accept", "confirm"):
             return acts
         return [Act("add_item", menu_text=text.strip(" .?!"))]
@@ -2962,6 +2965,10 @@ class DialogEngine:
         kind, names = menus_of_kind(turn.heard, self._matcher.available())
         if not names:
             return False
+        if kind == "음료":
+            # 음료는 "잔"으로 세는 메뉴 전부(설명에 "음료"가 없는 홍차·라떼도), 갈래마다 하나씩 먼저
+            drinks = [m.name_ko for m in self._matcher.available() if templates.unit_of(m) == "잔"]
+            names = templates.diverse_drinks(drinks or names)
         self._say(turn, templates.menus_of_kind(kind, names))
         return True
 
