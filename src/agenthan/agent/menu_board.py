@@ -45,7 +45,8 @@ BOARD_PROMPT = (
     '- 그 밖이면 {"kind": "other"}\n'
     "items: 가격과 함께 적힌 메뉴마다 하나. "
     '{"name": 사진에 적힌 글자 그대로(번역하거나 다른 단어로 바꾸지 마라), '
-    '"price": 원 단위 정수, 안 보이면 null}\n'
+    '"price": 원 단위 정수, 안 보이면 null, '
+    '"iced": 같은 줄에 아이스(ICED) 가격이 따로 적혀 있으면 그 가격, 없으면 null}\n'
     "photos: 메뉴판 안의 음식 사진마다 하나. "
     '{"box": [x0, y0, x1, y1] (사진 전체 대비 0~1 비율), '
     '"label": 그 음식 사진 바로 아래나 옆에 적힌 메뉴 이름 그대로, 없으면 null}\n'
@@ -59,12 +60,14 @@ BOARD_PROMPT = (
 STRIPS: tuple[tuple[float, float], ...] = ((0.0, 0.36), (0.27, 0.64), (0.5, 1.0))
 STRIP_MIN_WIDTH = 1200  # 이 너비(px) 이상이고
 STRIP_MIN_RATIO = 1.3  # 가로/세로가 이 이상인 사진만 조각낸다
-BOARD_MAX_ITEMS = 80  # 메뉴판 한 장에서 올리는 메뉴 수 상한
+BOARD_MAX_ITEMS = 120  # 메뉴판 한 장에서 올리는 메뉴 수 상한(아이스 메뉴 포함)
+ICED = "아이스"  # 따뜻한 것과 아이스 가격이 따로 있으면 "아이스 ○○"를 따로 올린다
 STRIP_PROMPT = (
     "메뉴판 사진의 일부다. 이름과 가격이 함께 적힌 메뉴 줄을 위에서 아래로, 왼쪽 칸부터 빠짐없이 "
     "모두 적어라. JSON 하나만 답하라: "
     '{"items": [{"name": 사진에 적힌 글자 그대로(번역하거나 다른 단어로 바꾸지 마라), '
-    '"price": 원 단위 정수(가격이 둘이면 앞의 것), 안 보이면 null}]}. '
+    '"price": 원 단위 정수(가격이 둘이면 앞의 것), 안 보이면 null, '
+    '"iced": 아이스(ICED) 칸에 따로 적힌 가격, 없으면 null}]}. '
     "음식 사진 아래 이름표처럼 가격이 없는 글자는 쓰지 마라. "
     "잘려서 가격이 안 보이는 줄은 쓰지 마라."
 )
@@ -87,6 +90,8 @@ class BoardItem:
     subtitle: str = ""
     # 이 메뉴에 붙은 음식 사진의 이름표(사진 위치를 다시 물을 때 쓴다)
     photo_label: str = ""
+    # 같은 줄의 아이스 가격(Hot/Iced 칸). 따뜻한 가격과 다르면 "아이스 ○○"를 따로 올린다
+    iced: int | None = None
 
 
 SUBTITLE = re.compile(r"^(?P<name>.+?)\s*[(\[（]\s*(?P<sub>[^()\[\]（）]+?)\s*[)\]）]\s*$")
@@ -121,6 +126,42 @@ def clean_name(name: str) -> str:
     return _MARK.sub("", _BADGE.sub("", name)).strip()
 
 
+# 모델이 메뉴판의 "—"(그 칸 가격 없음)을 그대로 옮겨 쓴 값("price": -)과 쉼표 든 숫자(5,500).
+# 둘 다 JSON이 아니라 메뉴판 전체 읽기가 통째로 실패했다(2026-11-22, Hot/Iced 칸 메뉴판)
+_DASH_VALUE = re.compile(r'(:\s*)[-—–~]+(\s*[,}\]])')
+_GROUPED_NUMBER = re.compile(r"(:\s*)(\d{1,3}(?:,\d{3})+)(\s*[,}\]])")
+
+
+def loose_json(text: str) -> object:
+    """모델 답의 첫 JSON 값. 위 두 가지 흔한 잘못은 고쳐서 읽는다. 못 읽으면 ValueError."""
+    try:
+        return menu_photo._json_block(text, "{")
+    except ValueError:
+        fixed = _DASH_VALUE.sub(r"\1null\2", text)
+        fixed = _GROUPED_NUMBER.sub(lambda m: m[1] + m[2].replace(",", "") + m[3], fixed)
+        return menu_photo._json_block(fixed, "{")
+
+
+def with_iced(items: list[BoardItem]) -> list[BoardItem]:
+    """따뜻한 가격과 아이스 가격이 따로 적힌 음료(Hot 4,500 / Iced 5,000)는 바로 뒤에
+    "아이스 ○○"를 따로 올린다. 전화 주문서에 이름·가격이 그대로 찍히게(2026-11-22: "아이스
+    아메리카노"가 아메리카노 4,500원으로 들어가고 "아이스"가 빠졌다). 아이스 가격만 있으면
+    (Hot 칸이 "—") 그 메뉴 가격으로 쓴다."""
+    names = {menu_photo._norm(i.name) for i in items}
+    out: list[BoardItem] = []
+    for item in items:
+        if item.price is None and item.iced is not None:
+            item.price = item.iced
+        out.append(item)
+        iced_name = f"{ICED} {item.name}"
+        if (item.iced is None or item.iced == item.price or item.name.startswith(ICED)
+                or menu_photo._norm(iced_name) in names):
+            continue
+        names.add(menu_photo._norm(iced_name))
+        out.append(BoardItem(iced_name, item.iced, None, item.subtitle))
+    return out
+
+
 def strips_of(data: bytes) -> list[bytes]:
     """가로로 긴 큰 메뉴판이면 세로 조각들, 아니면 빈 목록."""
     import cv2
@@ -135,7 +176,7 @@ def strips_of(data: bytes) -> list[bytes]:
     return [shrink(crop(data, (x0, 0.0, x1, 1.0), margin=0), READ_SIDE) for x0, x1 in STRIPS]
 
 
-def _read_strip(part: bytes, call: Call) -> list[tuple[str, int | None]]:
+def _read_strip(part: bytes, call: Call) -> list[tuple[str, int | None, int | None]]:
     """조각 하나의 메뉴 줄(이름, 가격). 실패하면 빈 목록(전체 읽기는 그대로 쓴다)."""
     body = {
         "messages": [{"role": "user", "content": [
@@ -145,12 +186,13 @@ def _read_strip(part: bytes, call: Call) -> list[tuple[str, int | None]]:
         "temperature": 0.1,
     }
     try:
-        raw = menu_photo._json_block(menu_photo._content(call(menu_photo.VISION_MODEL, body)), "{")
+        raw = loose_json(menu_photo._content(call(menu_photo.VISION_MODEL, body)))
     except (ClovaV3Error, ValueError) as error:
         log.warning("menu board strip read failed: %s", type(error).__name__)
         return []
     rows = raw.get("items") if isinstance(raw, dict) else None
-    return [(row["name"], menu_photo.parse_price(row.get("price")))
+    return [(row["name"], menu_photo.parse_price(row.get("price")),
+             menu_photo.parse_price(row.get("iced")))
             for row in rows or [] if isinstance(row, dict) and isinstance(row.get("name"), str)]
 
 
@@ -180,7 +222,7 @@ def _read_whole(data: bytes, call: Call, strips: list) -> tuple[Kind, list[Board
                 ],
             }
         ],
-        "maxTokens": 1500,
+        "maxTokens": 4000,  # 메뉴 50~70개 + 아이스 가격이면 1500으로는 잘렸다
         "temperature": 0.1,
     }
     started = time.monotonic()
@@ -191,15 +233,18 @@ def _read_whole(data: bytes, call: Call, strips: list) -> tuple[Kind, list[Board
     finally:
         log.info("menu board read %.2fs", time.monotonic() - started)
     try:
-        raw = menu_photo._json_block(text, "{")
+        raw = loose_json(text)
     except ValueError:
         # JSON 없이 종류만 한 단어로 답하는 때가 있다("food", "other").
         word = text.strip().strip("`\"'. ").lower()
         if word in ("food", "other"):
             return word, []
-        raise menu_photo.MenuPhotoError(
-            "사진에서 메뉴를 읽지 못했어요. 더 밝고 반듯한 사진으로 다시 보내 주세요."
-        ) from None
+        if strips:  # 전체 읽기 답이 깨져도 조각 읽기로 메뉴는 올린다(음식 사진 위치는 없음)
+            raw = {"kind": "menu_board", "items": [], "photos": []}
+        else:
+            raise menu_photo.MenuPhotoError(
+                "사진에서 메뉴를 읽지 못했어요. 더 밝고 반듯한 사진으로 다시 보내 주세요."
+            ) from None
     if not isinstance(raw, dict):
         return "other", []
     kind = raw.get("kind")
@@ -211,14 +256,15 @@ def _read_whole(data: bytes, call: Call, strips: list) -> tuple[Kind, list[Board
             continue
         name, subtitle = split_subtitle(clean_name(row["name"]))
         price = menu_photo.parse_price(row.get("price"))
-        whole.append(BoardItem(name, price, _box(row.get("box")), subtitle))
+        iced = menu_photo.parse_price(row.get("iced"))
+        whole.append(BoardItem(name, price, _box(row.get("box")), subtitle, iced=iced))
     pieces: list[BoardItem] = []
     if kind == "menu_board":
         for future in strips:
-            for raw_name, price in future.result():
+            for raw_name, price, iced in future.result():
                 name, subtitle = split_subtitle(clean_name(raw_name))
-                if price is not None and not name.startswith("("):
-                    pieces.append(BoardItem(name, price, None, subtitle))
+                if (price is not None or iced is not None) and not name.startswith("("):
+                    pieces.append(BoardItem(name, price, None, subtitle, iced=iced))
     items: list[BoardItem] = []
     by_key: dict[str, BoardItem] = {}
     for item in pieces + whole:
@@ -230,9 +276,11 @@ def _read_whole(data: bytes, call: Call, strips: list) -> tuple[Kind, list[Board
             kept.price = kept.price if kept.price is not None else item.price
             kept.box = kept.box or item.box
             kept.subtitle = kept.subtitle or item.subtitle
+            kept.iced = kept.iced if kept.iced is not None else item.iced
             continue
         by_key[key] = item
         items.append(item)
+    items = with_iced(items)
     if kind == "menu_board" and not items:
         kind = "other"
     items = items[:BOARD_MAX_ITEMS]
