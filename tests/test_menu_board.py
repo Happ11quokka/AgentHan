@@ -1060,3 +1060,35 @@ def test_cards_are_matched_by_reading_only_the_label_band():
 
 def test_a_column_without_label_cards_gives_no_cards():
     assert menu_board.photo_cards(BOARD, (0.5, 1.0)) == []
+
+
+# ---------------------------------------------------------------- 아이스 가격 (2026-11-22)
+# Hot 4,500 / Iced 5,000처럼 가격이 둘인 음료: "아이스 아메리카노"가 아메리카노 4,500원으로 들어가고
+# "아이스"가 빠졌다. 아이스 가격이 따로 있으면 "아이스 ○○"를 바로 뒤에 따로 올린다.
+
+
+def test_an_iced_price_becomes_its_own_menu_right_after():
+    items = [menu_board.BoardItem("아메리카노", 4500, None, "아아", iced=5000),
+             menu_board.BoardItem("콜드브루", None, None, iced=5500),  # Hot 칸이 "—"
+             menu_board.BoardItem("레몬에이드", 6000, None),
+             menu_board.BoardItem("홍차", 4500, None, iced=4500)]  # 값이 같으면 따로 안 둔다
+    out = menu_board.with_iced(items)
+    assert [(i.name, i.price) for i in out] == [
+        ("아메리카노", 4500), ("아이스 아메리카노", 5000), ("콜드브루", 5500),
+        ("레몬에이드", 6000), ("홍차", 4500)]
+
+
+def test_the_board_read_carries_the_iced_price():
+    whole = {"kind": "menu_board", "items": [
+        {"name": "아메리카노 (아아)", "price": 4500, "iced": 5000},
+        {"name": "아이스 아메리카노", "price": 5000}], "photos": []}  # 이미 있으면 또 만들지 않는다
+    _, items = menu_board.read_board(BOARD, call=FakeV3(whole))
+    assert [(i.name, i.price) for i in items] == [("아메리카노", 4500), ("아이스 아메리카노", 5000)]
+
+
+def test_a_dash_or_a_grouped_number_in_the_answer_still_reads():
+    """모델이 메뉴판의 "—"를 그대로 옮긴 값과 쉼표 든 숫자(5,500)는 JSON이 아니라 읽기가 통째로
+    실패했다."""
+    text = '```json\n{"items": [{"name": "콜드브루", "price": -, "iced": 5,500}]}\n```'
+    expected = {"items": [{"name": "콜드브루", "price": None, "iced": 5500}]}
+    assert menu_board.loose_json(text) == expected
