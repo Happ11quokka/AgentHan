@@ -383,3 +383,38 @@ def test_a_board_menu_keeps_the_glossary_aliases(tmp_path) -> None:
                         _IcedStore())  # type: ignore[arg-type]  # 블린 메뉴가 없는 가게
     [record] = store.read()["menus"]
     assert record["name"] == "블리니" and "블린" in record["aliases"]
+
+
+# ---------------------------------------------------------------- 10. 음료는 잔으로
+# 메뉴판으로 올린 메뉴는 카테고리가 비어 "아이스 아메리카노 두 개"라고 했다
+
+
+def test_board_drinks_are_counted_in_cups() -> None:
+    def unit(name: str, description: str = "", category: str = "") -> str:
+        return templates.unit_of(MenuItem("x", name, 5000, description, category=category))
+
+    for drink in ("아이스 아메리카노", "카페라떼", "레몬에이드", "홍차", "연유밀크", "뱅쇼"):
+        assert unit(drink) == "잔", drink
+    assert unit("콤포트", "과일을 끓여 식힌 과일 음료") == "잔"
+    for food in ("메도빅", "블리니", "시나몬 롤", "티라미수", "피로시키"):
+        assert unit(food) == "개", food
+    assert unit("아메리카노", category="케이크") == "개"  # 카테고리가 있으면 카테고리대로
+
+
+def test_an_iced_drink_from_a_board_is_read_back_in_cups() -> None:
+    nlu = _Nlu({"아이스 아메리카노 두 잔이요": [
+        Act("add_item", menu_text="아이스 아메리카노", qty=2)]})
+    board = [MenuItem("a", "아메리카노", 4500), MenuItem("b", "아이스 아메리카노", 5000)]
+
+    class _Board(_IcedStore):
+        def list_menu(self) -> list[MenuItem]:
+            return list(board)
+
+        def get_menu(self, menu_id: str) -> MenuItem | None:
+            return next((m for m in board if m.id == menu_id), None)
+
+    engine = DialogEngine(_Board(), nlu, StoreConfig.from_fixture(),  # type: ignore[arg-type]
+                          order_id="o-cups")
+    engine.start(NOW)
+    assert engine.handle("아이스 아메리카노 두 잔이요", NOW).utterances[0].startswith(
+        "아이스 아메리카노 두 잔이요.")

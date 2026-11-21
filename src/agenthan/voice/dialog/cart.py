@@ -40,7 +40,7 @@ class CartLine:
         return templates.line_phrase(
             self.item.name_ko,
             self.qty,
-            templates.counter_for(self.item.category),
+            templates.unit_of(self.item),
             [o.name for o in self.options if o.name not in hide],
         )
 
