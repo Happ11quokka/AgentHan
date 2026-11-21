@@ -228,6 +228,24 @@ describe("사진과 승인 카드", () => {
     expect(menu.getByText("오늘의 수프")).toBeInTheDocument();
   });
 
+  test("채우기가 끝난 뒤 서버가 바꾼 순서(사진 있는 메뉴 먼저)도 새로고침 없이 보인다", async () => {
+    const plain = { id: "m09", name: "아메리카노", price: 4500, description: "커피", photo_url: null, ai: [], filling: [] as never[] };
+    const cake = { id: "m10", name: "메도빅", price: 7500, description: "꿀 케이크", photo_url: null, ai: [], filling: ["photo" as const] };
+    const reading: Place = { ...SEED, menu: [plain, cake] };
+    const done: Place = { ...SEED, menu: [plain, { ...cake, photo_url: "/p/m10?v=1", filling: [] }] };
+    const sorted: Place = { ...SEED, menu: [done.menu[1], plain] };
+    const api = fakeApi([{ reply: "메뉴 2개를 메뉴 탭에 올렸어요.", place: reading, pending: [] }], { place: sorted, pending: [] });
+    api.view.mockResolvedValueOnce({ place: done, pending: [] } as never); // 채우기가 막 끝난 때: 아직 옛 순서
+    const { user } = await open(api);
+    await user.upload(screen.getByLabelText("사진 올리기"), CAKE);
+    await user.click(screen.getByRole("button", { name: "보내기" }));
+    await screen.findByRole("tabpanel", { name: "메뉴" });
+    const order = () =>
+      Array.from(screen.getByRole("tabpanel", { name: "메뉴" }).querySelectorAll("li.menu-item strong"), (el) => el.textContent);
+    await waitFor(() => expect(order()).toEqual(["아메리카노", "메도빅"]));
+    await waitFor(() => expect(order()).toEqual(["메도빅", "아메리카노"]), { timeout: 6000 });
+  }, 10_000);
+
   test("사진을 올리면 글과 함께 보내고 내 말풍선에 사진이 보인다", async () => {
     const api = fakeApi([
       { reply: "1. 밀푀유 케이크\n가격은 얼마로 올릴까요?", place: SEED, pending: [photoPending([draft()])] },
