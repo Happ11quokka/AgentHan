@@ -264,3 +264,50 @@ def test_a_kind_question_is_answered_from_descriptions_before_the_answerer() -> 
     nlu = _Nlu({"케이크는 뭐 있어요?": [Act("ask_other", free_text="케이크는 뭐 있어요?")]})
     r = _engine(nlu, _NamesOnly()).handle("케이크는 뭐 있어요?", NOW)
     assert r.utterances[0].startswith("케이크는 메도빅, 나폴레옹")
+
+
+# ---------------------------------------------------------------- 7. 아이스 메뉴
+# 같은 날 06:30 실통화: 메뉴판에서 "아이스 아메리카노"를 따로 올리자 "아이스 아메리카노"에
+# "아메리카노랑 아이스 아메리카노 중에 어떤 거요?"를 되풀이했다(아메리카노가 부분 일치로 비김)
+
+
+ICED_MENU = [MenuItem("a", "아메리카노", 4500, category="커피"),
+             MenuItem("b", "아이스 아메리카노", 5000, category="커피"),
+             MenuItem("c", "나폴레옹", 7000)]
+
+
+def test_the_whole_name_wins_a_partial_tie() -> None:
+    from agenthan.voice.matching import MenuMatcher
+
+    matcher = MenuMatcher(ICED_MENU)
+    for said in ("아이스 아메리카노", "아이스아메리카노"):
+        result = matcher.match(said)
+        assert (result.decision, result.item.name_ko) == ("accept", "아이스 아메리카노"), said
+    plain = matcher.match("아메리카노")
+    assert (plain.decision, plain.item.name_ko) == ("accept", "아메리카노")
+
+
+class _IcedStore:
+    def list_menu(self) -> list[MenuItem]:
+        return list(ICED_MENU)
+
+    def get_menu(self, menu_id: str) -> MenuItem | None:
+        return next((m for m in ICED_MENU if m.id == menu_id), None)
+
+    def search_menu(self, query: str, k: int = 5) -> list:
+        return []
+
+    def recent_reviews(self, limit: int = 10, since=None) -> list:
+        return []
+
+
+def test_an_iced_option_goes_to_the_iced_menu() -> None:
+    nlu = _Nlu({"아메리카노 하나 아이스로요": [
+        Act("add_item", menu_text="아메리카노", menu_guess="아메리카노", qty=1,
+            option_text="아이스")]})
+    engine = DialogEngine(_IcedStore(), nlu, StoreConfig.from_fixture(),  # type: ignore[arg-type]
+                          order_id="o-iced")
+    engine.start(NOW)
+    r = engine.handle("아메리카노 하나 아이스로요", NOW)
+    lines = [(line.item.name_ko, line.request) for line in r.cart.lines]
+    assert lines == [("아이스 아메리카노", "")]

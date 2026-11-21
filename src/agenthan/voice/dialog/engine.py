@@ -156,6 +156,8 @@ _DRINK_WORDS = re.compile(
 # 있어요?")은 답변기가 답한다
 _ASKS_FOR_DRINK = re.compile(
     rf"(?:{_DRINK_WORDS.pattern})\S*\s*(?:도\s*)?(?:있|돼|되|팔|파나|하나요|해요)")
+# 아이스로 달라는 옵션 말 ("아이스로요", "차갑게요", "시원한 걸로")
+_ICE_WORDS = re.compile(r"아이스(?:로)?|차갑게|차가운|시원하게|시원한|(?i:iced?)")
 # 픽업 시각을 물었는데 몇 시에 올지 모른다는 말. 가장 빨리 되는 시각을 권한다(`_on_unhandled`)
 _ANY_TIME = re.compile(
     r"몰라|모르겠|아무\s*(?:때|시간)|언제든|상관\s*없|빨리|되는\s*대로|편한\s*(?:때|시간)")
@@ -1791,9 +1793,13 @@ class DialogEngine:
             return
         if self._confirm_big_qty(turn, item, replace(act, qty=qty)):
             return
+        option_text = act.option_text or self._option_in_name(item, act.menu_text)
+        if (iced := self._iced_variant(item, option_text)) is not None:
+            # "아메리카노 하나 아이스로요": 메뉴판에 아이스 메뉴가 따로 있으면 그 메뉴로
+            # (2026-11-22)
+            item, option_text = iced, _ICE_WORDS.sub("", option_text).strip(" ,")
         options = self._default_choices(item)
         request = ""
-        option_text = act.option_text or self._option_in_name(item, act.menu_text)
         if option_text and not self._takes_options(item):
             request = option_text  # "아이스 아메리카노 하나요" → 요청 사항 "아이스" (전화 메뉴 02)
         elif option_text:
@@ -2936,6 +2942,14 @@ class DialogEngine:
             return
         self._say(turn, templates.not_on_menu(self._available_names(),
                                               self._drinks_if_asked(turn, act)))
+
+    def _iced_variant(self, item: MenuItem, option_text: str) -> MenuItem | None:
+        """옵션 말에 "아이스"가 있고 "아이스 ○○" 메뉴가 따로 있으면 그 메뉴. 아니면 None."""
+        if (not option_text or not _ICE_WORDS.search(option_text)
+                or item.name_ko.startswith("아이스")):
+            return None
+        name = f"아이스 {item.name_ko}"
+        return next((m for m in self._matcher.available() if m.name_ko == name), None)
 
     def _drinks_if_asked(self, turn: _Turn, act: Act) -> list[str]:
         """손님이 없는 마실 것을 찾았으면("아이스 아메리카노") 가게에서 파는 음료 이름들.

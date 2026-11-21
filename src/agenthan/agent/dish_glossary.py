@@ -43,6 +43,25 @@ def _dishes() -> tuple[tuple[Dish, frozenset[str]], ...]:
     return tuple(out)
 
 
+def _initial_only(a: str, b: str) -> bool:
+    """같은 길이의 한글 이름이 한 음절의 첫소리만 다르다(메도빅 ↔ 베도빅: ㅁ/ㅂ)."""
+    if len(a) != len(b) or len(a) < 3:
+        return False
+    diff = [(x, y) for x, y in zip(a, b, strict=True) if x != y]
+    if len(diff) != 1:
+        return False
+    x, y = (ord(c) - 0xAC00 for c in diff[0])
+    if not (0 <= x < 11172 and 0 <= y < 11172):
+        return False
+    return x % 588 == y % 588  # 가운뎃소리·끝소리가 같고 첫소리만 다르다
+
+
+def exact(name: str) -> bool:
+    """사전의 한국어 이름·원어 이름·별칭과 글자 그대로 같다(고쳐 맞춘 것이 아니다)."""
+    key = _norm(name)
+    return bool(key) and any(key in keys for _, keys in _dishes())
+
+
 def lookup(name: str) -> Dish | None:
     key = _norm(name)
     if not key:
@@ -51,7 +70,10 @@ def lookup(name: str) -> Dish | None:
         if key in keys:
             return dish
     if HANGUL.search(name):
-        return None
+        # 한글 이름은 유사도로 맞추지 않는다. 다만 메뉴판 글씨를 한 음절 첫소리만 잘못 읽은 것
+        # (메도빅 → 베도빅, 2026-11-22 사장님 메뉴판)은 사전 이름으로 바로잡는다
+        near = [dish for dish, _ in _dishes() if _initial_only(key, _norm(dish.ko))]
+        return near[0] if len(near) == 1 else None
     best, score = None, 0.0
     for dish, _keys in _dishes():
         ratio = difflib.SequenceMatcher(None, key, _norm(dish.native)).ratio()
