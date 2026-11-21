@@ -564,3 +564,14 @@ def test_aa_shortened_by_stt_is_still_iced_americano() -> None:
                           order_id="o-aa")
     engine.start(NOW)
     assert not engine.handle("아 네", NOW).cart.lines
+    # NLU가 "아 한 잔이요"를 수량 바꾸기로, "아하나요"를 "네"로 내도(쿠폰 권유 중 실통화) 아아로
+    nlu = _Nlu({"메도빅 하나요": [Act("add_item", menu_text="메도빅", qty=1)],
+                "아 한 잔이요": [Act("change_qty", qty=1)], "아하나요": [Act("yes")]})
+    menu.append(MenuItem("m", "메도빅", 7500))
+    for said in ("아 한 잔이요", "아하나요"):
+        engine = DialogEngine(_Store(), nlu, StoreConfig.from_fixture(),  # type: ignore[arg-type]
+                              order_id="o-aa2")
+        engine.start(NOW)
+        engine.handle("메도빅 하나요", NOW)
+        lines = [(line.item.name_ko, line.qty) for line in engine.handle(said, NOW).cart.lines]
+        assert lines == [("메도빅", 1), ("아이스 아메리카노", 1)], said

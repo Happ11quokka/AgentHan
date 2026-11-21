@@ -823,13 +823,16 @@ class DialogEngine:
         짧은 말(`RESCUE_MAX_CHARS` 이하)만 바꾼다. 긴 문장은 다른 말이 섞여 메뉴로 짐작하지 않는다.
         되묻기 판정이면 엔진이 "혹시 ○○ 말씀하신 거 맞으세요?"로 묻는다.
         """
-        if self._state is not State.ORDERING or any(a.type != "unknown" for a in acts):
+        if self._state is not State.ORDERING:
             return acts
         aa = _AA_ORDER.match(text.strip())
         if aa and self._matcher.match("아아").decision == "accept":
-            # "아아 한 잔이요"를 STT가 "아 한 잔이요"·"아한 잔 주세요"로 적었다
-            # (2026-11-22 시연 준비). 메뉴 말 없이 "아" + 수량뿐이면 아아(아이스 아메리카노)다
+            # "아아 한 잔이요"를 STT가 "아 한 잔이요"·"아하나요"로 적었고, NLU는 그걸 수량
+            # 바꾸기·"네"로 냈다(쿠폰 권유 중엔 권한 아메리카노가 담겼다, 2026-11-22 시연 준비).
+            # 메뉴 말 없이 "아" + 수량뿐이면 NLU 판단보다 앞서 아아(아이스 아메리카노)로 본다
             return [Act("add_item", menu_text="아아", qty=_AA_QTY.get(aa[1], 1))]
+        if any(a.type != "unknown" for a in acts):
+            return acts
         compact = _SPACES_PUNCT.sub("", text)
         if not compact or len(compact) > RESCUE_MAX_CHARS:
             return acts
