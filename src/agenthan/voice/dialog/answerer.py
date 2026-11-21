@@ -283,7 +283,8 @@ def _narrowed_list(say: str, request: AnswerRequest, *, force: bool = False) -> 
         if kind and len(kind) < len(listed):
             picked = kind
             break
-    if picked == listed and len(listed) <= MAX_LISTED_MENUS and not force:
+    picked, folded = templates.fold_iced(picked)  # 아메리카노·아이스 아메리카노를 두 번 읽지 않게
+    if not folded and picked == listed and len(listed) <= MAX_LISTED_MENUS and not force:
         return say
     picked = picked[:MAX_LISTED_MENUS]
     if len(picked) == 1:
@@ -292,7 +293,7 @@ def _narrowed_list(say: str, request: AnswerRequest, *, force: bool = False) -> 
 
 
 # 종류로 묻는 말("음료 뭐 있어요?", "케이크 종류는요?"). 답변기가 못 답했을 때 엔진이 자료로 답한다
-_KIND_QUESTION = re.compile(r"(?:뭐|무슨|어떤|뭣|머)\s*(?:\S+\s*)?(?:있|파|팔|되|돼)|종류")
+_KIND_QUESTION = re.compile(r"(?:뭐|무슨|어떤|뭣|머)\s*(?:\S+\s*)?(?:있|파|팔|되|돼)|종류|추천")
 # 종류 말의 다른 표현 → 메뉴 설명에 쓰는 말
 _KIND_SYNONYMS = {"마실": "음료", "마실거": "음료", "마실것": "음료", "드링크": "음료",
                   "음료수": "음료", "디저트": "디저트", "케익": "케이크"}

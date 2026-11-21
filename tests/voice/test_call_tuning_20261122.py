@@ -418,3 +418,43 @@ def test_an_iced_drink_from_a_board_is_read_back_in_cups() -> None:
     engine.start(NOW)
     assert engine.handle("아이스 아메리카노 두 잔이요", NOW).utterances[0].startswith(
         "아이스 아메리카노 두 잔이요.")
+
+
+# ---------------------------------------------------------------- 11. 사장님 실통화 (같은 날 07:38)
+# "어떤 음료 있어" → "아메리카노, 아이스 아메리카노, 카페라떼, 아이스 카페라떼"(중복이라는 지적).
+# "아이스를 따뜻하게 바꿔줘" → "아이스 홍차, 아이스 루이보스, 아이스 히비스커스 중에 어떤 거요?",
+# 주문은 아이스 그대로. "음료 추천해줘" → 케이크 목록.
+
+
+def test_a_drink_list_does_not_repeat_the_iced_twin() -> None:
+    names = ["아메리카노", "아이스 아메리카노", "카페라떼", "아이스 카페라떼", "바닐라라떼",
+             "헤이즐넛라떼", "레몬에이드"]
+    assert templates.menus_of_kind("음료", names) == (
+        "음료는 아메리카노, 카페라떼, 바닐라라떼, 헤이즐넛라떼 같은 메뉴가 있어요. 아이스도 돼요.")
+    cakes = ["메도빅", "블리니", "머랭롤", "보르시", "아메리카노", "아이스 아메리카노"]
+    assert templates.menu_list(cakes) == "저희는 메도빅, 블리니, 머랭롤, 보르시 같은 메뉴가 있어요."
+
+
+def test_iced_to_hot_swaps_the_drink_in_the_cart() -> None:
+    nlu = _Nlu({
+        "아이스 아메리카노 한 잔 줘": [Act("add_item", menu_text="아이스 아메리카노", qty=1)],
+        "어 아이스를 따뜻하게 바꿔줘": [Act("set_option", menu_text="아이스를 따뜻하게",
+                                       menu_guess="아이스 아메리카노", option_text="따뜻하게")],
+        "다시 아이스로 해 줘": [Act("set_option", option_text="아이스로")],
+    })
+    engine = DialogEngine(_IcedStore(), nlu, StoreConfig.from_fixture(),  # type: ignore[arg-type]
+                          order_id="o-swap")
+    engine.start(NOW)
+    engine.handle("아이스 아메리카노 한 잔 줘", NOW)
+    r = engine.handle("어 아이스를 따뜻하게 바꿔줘", NOW)
+    assert [line.item.name_ko for line in r.cart.lines] == ["아메리카노"]
+    assert not any("중에 어떤 거요" in u for u in r.utterances)
+    assert r.utterances[0].startswith("아메리카노 한 잔")
+    r = engine.handle("다시 아이스로 해 줘", NOW)
+    assert [line.item.name_ko for line in r.cart.lines] == ["아이스 아메리카노"]
+
+
+def test_a_drink_recommendation_lists_drinks() -> None:
+    from agenthan.voice.dialog.answerer import menus_of_kind
+
+    assert menus_of_kind("음료 마시고 싶은데 음료 추천해줘.", DRINKS)[0] == "음료"
