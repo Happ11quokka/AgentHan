@@ -135,3 +135,18 @@ def test_the_prompt_names_no_real_store_and_ends_with_this_call() -> None:
     last = messages[-1]["content"]
     assert "[가게 자료]" in last and "[직전 대화]" in last
     assert "[지금 이야기하던 메뉴] 메도빅" in last and "[손님 말] 메도빅 달아요?" in last
+
+
+def test_every_example_answer_is_grounded_in_the_example_facts() -> None:
+    """예시 대화의 답은 예시 자료에 근거가 있어야 한다. 후기 없는 가게에서 예시의 후기 답("생각보다
+    안 맵고 달다고 하세요")을 그대로 옮겨 쓴 적이 있어(2026-11-22 "메도빅 많이 달아요?") 설명만으로
+    답하는 예시(꿀떡)를 더했다."""
+    from agenthan.voice.nlu import hcx_answer
+
+    for text, reply in hcx_answer._EXAMPLES:
+        parsed = hcx_answer.parse_reply(reply)
+        if parsed.kind != "answer":
+            continue
+        request = AnswerRequest(text, hcx_answer._EXAMPLE_FACTS)
+        assert checked(parsed, request).kind == "answer", text
+    assert any("달아요" in text and "후기" not in reply for text, reply in hcx_answer._EXAMPLES)
