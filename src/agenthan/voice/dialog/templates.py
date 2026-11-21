@@ -38,6 +38,30 @@ def counter_for(category: str) -> str:
     return "잔" if category in _CUP_CATEGORIES else "개"
 
 
+# 음료 이름에 흔한 말. 메뉴판으로 올린 메뉴는 카테고리가 비어 있어 이름·설명으로 본다
+_DRINK_NAME = re.compile(
+    r"^아이스\s|아메리카노|라떼|커피|카페|모카|마키아토|에스프레소|콜드브루|아인슈페너|에이드|주스|쥬스"
+    r"|스무디|프라페|밀크티|티$|차$|홍차|녹차|캐모마일|페퍼민트|히비스커스|자스민|루이보스|뱅쇼|콤포트"
+    r"|밀크$|우유|콜라|사이다|탄산|맥주|와인|식혜|수정과")
+
+
+def counter_for_item(category: str, name: str = "", description: str = "") -> str:
+    """메뉴 하나의 단위. 카테고리가 음료면 "잔"(예전 규칙). 카테고리가 비었으면(메뉴판으로
+    올린 메뉴) 이름이 음료 이름이거나 설명에 "음료"가 있으면 "잔"
+    (2026-11-22: "아이스 아메리카노 두 개")."""
+    if category:
+        return counter_for(category)
+    if _DRINK_NAME.search(name) or "음료" in description:
+        return "잔"
+    return "개"
+
+
+def unit_of(item: object) -> str:
+    """메뉴(이름 `name_ko`·`category`·`description`이 있는 것)의 단위."""
+    return counter_for_item(getattr(item, "category", "") or "", getattr(item, "name_ko", ""),
+                            getattr(item, "description", "") or "")
+
+
 def qty_phrase(qty: int, unit: str = "개") -> str:
     """수량 읽기. 1개는 "하나", 2개는 "두 개", 1잔은 "한 잔". 11 이상은 숫자."""
     if qty not in _NATIVE_NUMBERS:

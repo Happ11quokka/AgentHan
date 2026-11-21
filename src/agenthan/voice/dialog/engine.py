@@ -1880,7 +1880,7 @@ class DialogEngine:
         qty = act.qty or 0
         if limit <= 0 or qty < limit or turn.qty_confirmed == (item.id, qty):
             return False
-        phrase = templates.line_phrase(item.name_ko, qty, templates.counter_for(item.category))
+        phrase = templates.line_phrase(item.name_ko, qty, templates.unit_of(item))
         before = self._pending
         self._open_menu_clarify(turn, act, (item,), templates.confirm_qty(phrase))
         pending = self._pending
@@ -1995,7 +1995,7 @@ class DialogEngine:
                 # 담을지 묻는다(네 → 담기, 아니요 → 다시 묻기)
                 add = replace(act, type="add_item", qty=act.qty or 1, free_text="")
                 phrase = templates.line_phrase(item.name_ko, add.qty or 1,
-                                               templates.counter_for(item.category))
+                                               templates.unit_of(item))
                 self._open_menu_clarify(turn, add, (item,), templates.offer_add(phrase),
                                         notice=templates.not_in_cart(name))
                 turn.changed = True
@@ -2870,7 +2870,7 @@ class DialogEngine:
                 item = pending.candidates[0]
                 pending.declined = True
                 pending.question = templates.ask_qty(
-                    item.name_ko, templates.counter_for(item.category))
+                    item.name_ko, templates.unit_of(item))
             self._ask(turn, pending.question)
             return
         self._fail(turn)  # 메뉴 슬롯을 못 채웠다. 다음 턴에 메뉴를 말하면 횟수가 지워진다
@@ -3000,7 +3000,7 @@ class DialogEngine:
         if not _DRINK_WORDS.search(f"{act.menu_text} {turn.heard}"):
             return []
         return [m.name_ko for m in self._matcher.available()
-                if templates.counter_for(m.category) == "잔" or "음료" in m.description]
+                if templates.unit_of(m) == "잔"]
 
     # ------------------------------------------------------------ Order
 
