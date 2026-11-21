@@ -125,7 +125,10 @@ export function useConversation(api: AssistantApi, reportPollMs: number = REPORT
   const [shop, setShop] = useState<ShopInfo | null>(null);
   const [pending, setPending] = useState<Pending[]>([]);
   const [log, setLog] = useState<LogEntry[]>([]);
-  const [recent, setRecent] = useState<storage.Recent[]>(storage.loadRecent);
+  const [recent, setRecent] = useState<storage.Recent[]>(() => {
+    storage.resetDemoIfAsked(); // ?naver=0: 이전 대화 기록 없이 처음부터
+    return storage.loadRecent();
+  });
   const [busy, setBusy] = useState(false);
   const [online, setOnline] = useState(true);
   const [error, setError] = useState<string | null>(null);

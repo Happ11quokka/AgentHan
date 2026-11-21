@@ -76,3 +76,26 @@ export function naverImported(): boolean {
 }
 
 export const rememberNaverImported = () => write(NAVER, true);
+
+/**
+ * 주소에 ?naver=0이면 시연을 처음부터: 불러오기 표시와 이 브라우저의 최근 대화·대화 기록을 모두
+ * 지운다(사장님 요청 2026-11-22: 처음 시작할 때 이전 대화 기록도 없이). 새로 고침해도 다시 지우지
+ * 않게 주소에서 그 표시를 뗀다. 대화 목록을 읽기 전에 부른다.
+ */
+export function resetDemoIfAsked() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("naver") !== "0") return;
+  write(NAVER, false);
+  write(RECENT, []);
+  try {
+    const chats = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)).filter(
+      (key): key is string => Boolean(key?.startsWith("agenthan.chat.v1.")),
+    );
+    chats.forEach((key) => localStorage.removeItem(key));
+  } catch {
+    // 저장소가 막힌 브라우저: 지울 것도 없다.
+  }
+  params.delete("naver");
+  const query = params.toString();
+  window.history.replaceState(window.history.state, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
+}

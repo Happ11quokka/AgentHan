@@ -26,6 +26,7 @@ class Dish:
     ko: str
     native: str
     description: str
+    aliases: tuple[str, ...] = ()
 
 
 def _norm(text: str) -> str:
@@ -37,7 +38,7 @@ def _dishes() -> tuple[tuple[Dish, frozenset[str]], ...]:
     raw = json.loads(PATH.read_text(encoding="utf-8"))["dishes"]
     out = []
     for row in raw:
-        dish = Dish(row["ko"], row["native"], row["description"])
+        dish = Dish(row["ko"], row["native"], row["description"], tuple(row.get("aliases", [])))
         keys = {_norm(k) for k in (row["ko"], row["native"], *row.get("aliases", [])) if k}
         out.append((dish, frozenset(keys)))
     return tuple(out)

@@ -348,3 +348,38 @@ def test_a_big_store_gives_the_answerer_the_menu_named_in_the_question() -> None
     facts = " ".join(capture.requests[-1].facts)
     assert "꿀을 넣은 얇은 시트" in facts
     assert capture.requests[-1].focus == "메도빅"
+
+
+# ---------------------------------------------------------------- 9. 사장님 실통화 (같은 날 06:47)
+# "혹시 어떤 메뉴 있어" → "모르겠어요, 사장님께 전해 둘게요". "아이스 아메리칸노"(받아 적기
+# 조금 틀림) → "아이스 아메리카노랑 아메리카노 중에 어떤 거요?", "아이스로 줘"를 답으로 못 받아
+# 주문이 멈췄다.
+
+
+def test_a_whole_menu_question_lists_the_menu_in_store_order() -> None:
+    nlu = _Nlu({"혹시 어떤 메뉴 있어": [Act("ask_other", free_text="혹시 어떤 메뉴 있어")]})
+    r = _engine(nlu, _Unsure()).handle("혹시 어떤 메뉴 있어", NOW)
+    assert r.utterances[0] == "저희는 메도빅, 나폴레옹, 아메리카노, 블린이 있어요."
+
+
+def test_a_hot_iced_tie_is_settled_by_the_word_iced_without_asking() -> None:
+    nlu = _Nlu({"아이스 아메리칸노 한 잔": [Act("add_item", menu_text="아이스 아메리칸노", qty=1)]})
+    engine = DialogEngine(_IcedStore(), nlu, StoreConfig.from_fixture(),  # type: ignore[arg-type]
+                          order_id="o-tie")
+    engine.start(NOW)
+    r = engine.handle("아이스 아메리칸노 한 잔", NOW)
+    assert [line.item.name_ko for line in r.cart.lines] == ["아이스 아메리카노"]
+    assert not any("중에 어떤 거요" in u for u in r.utterances)
+
+
+def test_a_board_menu_keeps_the_glossary_aliases(tmp_path) -> None:
+    """메뉴판의 "블리니"에 사전의 다른 이름("블린")을 별칭으로 남겨 "불린이 뭐야"도 맞는다."""
+    from agenthan.agent import menu_board
+    from agenthan.tools.dummy_store import DummyStore
+
+    store = DummyStore(tmp_path / "store.json")
+    store.write({"shop": {"name": "가게"}, "menus": [], "reviews": []})
+    menu_board.register(store, [menu_board.BoardItem("블리니", 9000, None)],
+                        _IcedStore())  # type: ignore[arg-type]  # 블린 메뉴가 없는 가게
+    [record] = store.read()["menus"]
+    assert record["name"] == "블리니" and "블린" in record["aliases"]
