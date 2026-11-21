@@ -418,3 +418,122 @@ def test_an_iced_drink_from_a_board_is_read_back_in_cups() -> None:
     engine.start(NOW)
     assert engine.handle("아이스 아메리카노 두 잔이요", NOW).utterances[0].startswith(
         "아이스 아메리카노 두 잔이요.")
+
+
+# ---------------------------------------------------------------- 11. 사장님 실통화 (같은 날 07:38)
+# "어떤 음료 있어" → "아메리카노, 아이스 아메리카노, 카페라떼, 아이스 카페라떼"(중복이라는 지적).
+# "아이스를 따뜻하게 바꿔줘" → "아이스 홍차, 아이스 루이보스, 아이스 히비스커스 중에 어떤 거요?",
+# 주문은 아이스 그대로. "음료 추천해줘" → 케이크 목록.
+
+
+def test_a_drink_list_does_not_repeat_the_iced_twin() -> None:
+    names = ["아메리카노", "아이스 아메리카노", "카페라떼", "아이스 카페라떼", "바닐라라떼",
+             "헤이즐넛라떼", "레몬에이드"]
+    assert templates.menus_of_kind("음료", names) == (
+        "음료는 아메리카노, 카페라떼, 바닐라라떼, 헤이즐넛라떼 같은 메뉴가 있어요. 아이스도 돼요.")
+    cakes = ["메도빅", "블리니", "머랭롤", "보르시", "아메리카노", "아이스 아메리카노"]
+    assert templates.menu_list(cakes) == "저희는 메도빅, 블리니, 머랭롤, 보르시 같은 메뉴가 있어요."
+
+
+def test_iced_to_hot_swaps_the_drink_in_the_cart() -> None:
+    nlu = _Nlu({
+        "아이스 아메리카노 한 잔 줘": [Act("add_item", menu_text="아이스 아메리카노", qty=1)],
+        "어 아이스를 따뜻하게 바꿔줘": [Act("set_option", menu_text="아이스를 따뜻하게",
+                                       menu_guess="아이스 아메리카노", option_text="따뜻하게")],
+        "다시 아이스로 해 줘": [Act("set_option", option_text="아이스로")],
+    })
+    engine = DialogEngine(_IcedStore(), nlu, StoreConfig.from_fixture(),  # type: ignore[arg-type]
+                          order_id="o-swap")
+    engine.start(NOW)
+    engine.handle("아이스 아메리카노 한 잔 줘", NOW)
+    r = engine.handle("어 아이스를 따뜻하게 바꿔줘", NOW)
+    assert [line.item.name_ko for line in r.cart.lines] == ["아메리카노"]
+    assert not any("중에 어떤 거요" in u for u in r.utterances)
+    assert r.utterances[0].startswith("아메리카노 한 잔")
+    r = engine.handle("다시 아이스로 해 줘", NOW)
+    assert [line.item.name_ko for line in r.cart.lines] == ["아이스 아메리카노"]
+
+
+def test_a_drink_recommendation_lists_drinks() -> None:
+    from agenthan.voice.dialog.answerer import menus_of_kind
+
+    assert menus_of_kind("음료 마시고 싶은데 음료 추천해줘.", DRINKS)[0] == "음료"
+
+
+# ---------------------------------------------------------------- 12. 시연 대본 (2026-11-22)
+# 어떤 메뉴 → 메도빅이 뭐야 → 메도빅 하나 → 머랭롤 추가 → (픽업) → 쿠폰 1,500원 모자람 권유 →
+# 음료 추천(아메리카노·라떼·에이드·차) → 아아 → 아니다 따뜻하게 → 확정
+
+
+def test_the_demo_script_runs_end_to_end() -> None:
+    from agenthan.voice.dialog.coupons import Coupon
+
+    demo_menu = [
+        MenuItem("m1", "메도빅", 7500, "꿀을 넣은 얇은 시트와 크림을 쌓은 러시아 꿀 케이크"),
+        MenuItem("m2", "블리니", 9000, "얇게 부친 러시아식 팬케이크"),
+        MenuItem("m3", "머랭롤", 8500, "머랭 롤 케이크"),
+        MenuItem("m4", "보르시", 9500, "비트로 붉게 끓인 수프"),
+        MenuItem("d1", "아메리카노", 4500, "음료"),
+        MenuItem("d2", "아이스 아메리카노", 5000, ""),
+        MenuItem("d3", "카페라떼", 5000, "에스프레소에 우유를 섞은 커피"),
+        MenuItem("d4", "아이스 카페라떼", 5500, ""),
+        MenuItem("d5", "바닐라라떼", 5500, ""),
+        MenuItem("d6", "레몬에이드", 6000, ""),
+        MenuItem("d7", "홍차", 4500, ""),
+    ]
+
+    class _Demo(_IcedStore):
+        def list_menu(self) -> list[MenuItem]:
+            return list(demo_menu)
+
+        def get_menu(self, menu_id: str) -> MenuItem | None:
+            return next((m for m in demo_menu if m.id == menu_id), None)
+
+    class _Describe:
+        def answer(self, request: AnswerRequest) -> AnswerReply:
+            if "메도빅" in request.text:
+                return AnswerReply("answer",
+                                   say="꿀을 넣은 얇은 시트와 크림을 쌓은 러시아 꿀 케이크예요.",
+                                   evidence="꿀을 넣은 얇은 시트와 크림을 쌓은 러시아 꿀 케이크",
+                                   menu="메도빅")
+            return AnswerReply("unsure")
+
+    coupon = Coupon.from_json({"id": "c1", "title": "전화 주문 3,000원 할인",
+                               "discount_type": "amount", "discount_value": 3000,
+                               "min_order": 17500,
+                               "start_date": "2026-11-01", "end_date": "2026-12-31"})
+    nlu = _Nlu({
+        "어떤 메뉴 있어요?": [Act("unknown", free_text="어떤 메뉴 있어요?")],
+        "메도빅이 뭐예요?": [Act("unknown", free_text="메도빅이 뭐예요?")],  # 71개 가게에서 실제로
+        "메도빅 하나 주세요": [Act("add_item", menu_text="메도빅", qty=1)],
+        "머랭롤 하나 추가해 주세요": [Act("add_item", menu_text="머랭롤", qty=1)],
+        "그게 다예요": [Act("done_ordering")],
+        "한 시간 뒤에 갈게요": [Act("set_pickup_time", time_text="한 시간 뒤에")],
+        "음료 추천해 주세요": [Act("ask_other", free_text="음료 추천해 주세요")],
+        "아아 하나요": [Act("add_item", menu_text="아아", qty=1)],
+        "아니다 따뜻하게 주세요": [Act("no"), Act("set_option", option_text="따뜻하게")],
+        "네": [Act("yes")],
+    })
+    engine = DialogEngine(_Demo(), nlu, StoreConfig.from_fixture(),  # type: ignore[arg-type]
+                          order_id="o-demo", answerer=_Describe(),
+                          coupons=[coupon])  # type: ignore[list-item]
+    engine.start(NOW)
+
+    def say(text: str) -> str:
+        return " ".join(engine.handle(text, NOW).utterances)
+
+    assert say("어떤 메뉴 있어요?").startswith(
+        "저희는 메도빅, 블리니, 머랭롤, 보르시 같은 메뉴가 있어요.")
+    assert say("메도빅이 뭐예요?").startswith("꿀을 넣은")  # 주문으로 담지 않는다
+    assert say("메도빅 하나 주세요").startswith("메도빅 하나요.")
+    assert say("머랭롤 하나 추가해 주세요").startswith("머랭롤 하나요.")
+    say("그게 다예요")
+    offer = say("한 시간 뒤에 갈게요")
+    assert "1,500원만 더 담으시면 전화 주문 3,000원 할인 쿠폰을 쓸 수 있어요." in offer
+    assert say("음료 추천해 주세요").startswith(
+        "음료는 아메리카노, 카페라떼, 레몬에이드, 홍차 같은 메뉴가 있어요. 아이스도 돼요.")
+    assert "아이스 아메리카노 한 잔" in say("아아 하나요")
+    readback = say("아니다 따뜻하게 주세요")
+    assert "메도빅 하나, 머랭롤 하나, 아메리카노 한 잔" in readback
+    assert "3,000원 빼고 모두 17,500원이에요." in readback
+    assert engine.handle("네", NOW).order is not None

@@ -179,28 +179,68 @@ def anything_else() -> str:
 LIST_MENUS = 4
 
 
+def fold_iced(names: Sequence[str]) -> tuple[list[str], bool]:
+    """메뉴 이름 목록에서 따뜻한 짝이 함께 있는 "아이스 ○○"를 뺀다. (남은 목록, 뺀 게 있는지).
+    "아메리카노, 아이스 아메리카노, 카페라떼, 아이스 카페라떼"처럼 같은 음료를 두 번 읽지 않게
+    (사장님 지적, 2026-11-22 실통화)."""
+    present = set(names)
+    kept = [n for n in names
+            if not (n.startswith("아이스 ") and n.removeprefix("아이스 ") in present)]
+    return kept, len(kept) < len(names)
+
+
+# 음료 갈래(커피 · 라떼 · 에이드·주스 · 차). 음료를 추천할 때 갈래마다 하나씩 먼저 든다
+_DRINK_FAMILIES = (
+    re.compile(r"아메리카노|에스프레소|콜드브루"),
+    re.compile(r"라떼|모카|마키아토|아인슈페너|밀크"),
+    re.compile(r"에이드|주스|쥬스|스무디|콤포트"),
+    re.compile(r"차$|티$|홍차|녹차|캐모마일|페퍼민트|히비스커스|자스민|루이보스|뱅쇼"),
+)
+
+
+def diverse_drinks(names: Sequence[str]) -> list[str]:
+    """음료 이름들을 갈래마다 하나씩(따뜻한 것) 먼저, 나머지는 원래 순서로. "음료 추천해 줘"에
+    아메리카노·카페라떼·바닐라라떼·헤이즐넛라떼처럼 커피만 넷 들지 않게(사장님 시연 대본 2026-11-22:
+    "아메리카노, 라떼, 에이드 등등 있어요")."""
+    first: list[str] = []
+    for family in _DRINK_FAMILIES:
+        hit = next((n for n in names if family.search(n) and not n.startswith("아이스 ")
+                    and n not in first), None)
+        if hit:
+            first.append(hit)
+    return first + [n for n in names if n not in first]
+
+
+def _listed(names: Sequence[str]) -> tuple[str, str]:
+    """(목록 말, 뒤에 붙일 말). 네 개가 넘으면 앞의 네 개만 "○○ 같은 메뉴가", 아니면 "○○이".
+    아이스 짝을 뺐으면 "아이스도 돼요."를 붙인다."""
+    kept, _ = fold_iced(names)
+    shown = kept[:LIST_MENUS]
+    present = set(names)
+    tail = " 아이스도 돼요." if any(f"아이스 {n}" in present for n in shown) else ""
+    if len(kept) <= LIST_MENUS:
+        return i_ga(_join(kept)), tail
+    return f"{_join(shown)} 같은 메뉴가", tail
+
+
 def menu_list(menu_names: Sequence[str]) -> str:
     """가게 메뉴 소개 한 문장. 네 개가 넘으면 앞의 네 개만 "같은 메뉴"로 든다."""
-    if len(menu_names) <= LIST_MENUS:
-        return f"저희는 {i_ga(_join(menu_names))} 있어요."
-    return f"저희는 {_join(menu_names[:LIST_MENUS])} 같은 메뉴가 있어요."
+    listed, tail = _listed(menu_names)
+    return f"저희는 {listed} 있어요.{tail}"
 
 
 def menus_of_kind(kind: str, names: Sequence[str]) -> str:
     """종류 질문의 답. 예: "음료는 아메리카노, 카페라떼, 바닐라라떼, 헤이즐넛라떼 같은 메뉴가
-    있어요."."""
-    if len(names) <= LIST_MENUS:
-        return f"{eun_neun(kind)} {i_ga(_join(names))} 있어요."
-    return f"{eun_neun(kind)} {_join(names[:LIST_MENUS])} 같은 메뉴가 있어요."
+    있어요. 아이스도 돼요."."""
+    listed, tail = _listed(names)
+    return f"{eun_neun(kind)} {listed} 있어요.{tail}"
 
 
 def not_on_menu(menu_names: Sequence[str], drinks: Sequence[str] | None = None) -> str:
     """없는 메뉴. 손님이 마실 것을 찾았고 가게에 음료가 있으면(`drinks`) 음료만 든다."""
-    if drinks and len(drinks) > LIST_MENUS:
-        return (f"죄송해요, 그 메뉴는 없어요. 마실 거는 {_join(drinks[:LIST_MENUS])} 같은 메뉴가 "
-                "있어요.")
     if drinks:
-        return f"죄송해요, 그 메뉴는 없어요. 마실 거는 {i_ga(_join(drinks))} 있어요."
+        listed, tail = _listed(drinks)
+        return f"죄송해요, 그 메뉴는 없어요. 마실 거는 {listed} 있어요.{tail}"
     return f"죄송해요, 그 메뉴는 없어요. {menu_list(menu_names)}"
 
 

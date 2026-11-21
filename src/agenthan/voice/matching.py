@@ -68,6 +68,10 @@ def _strip_once(q: str) -> str:
     return q
 
 
+# 카페 주문 줄임말 → 메뉴 이름 (가게에 그 메뉴가 있을 때만 쓴다, 2026-11-22 시연 대본 "아아")
+SLANG = {"아아": "아이스 아메리카노", "뜨아": "아메리카노", "아샷추": "아이스티 샷 추가"}
+
+
 def query_forms(text: str) -> tuple[str, ...]:
     """발화 → 꼬리를 하나씩 뗀 형태들. 덜 뗀 것부터. 예: "메도빅하나요" → (…, "메도빅")."""
     forms: list[str] = []
@@ -148,6 +152,11 @@ class MenuMatcher:
     # ---------------------------------------------------------------- 판정
 
     def match(self, menu_text: str, menu_guess: str = "") -> MatchResult:
+        # 줄임말("아아" = 아이스 아메리카노, "뜨아" = 따뜻한 아메리카노). 그 메뉴가 있을 때만
+        for form in query_forms(menu_text or menu_guess):
+            name = SLANG.get(form)
+            if name and (item := next((m for m in self._menu if m.name_ko == name), None)):
+                return self._single("accept", item, 1.0)
         ranked = self._rank(menu_text or menu_guess, menu_guess)
         if not ranked or ranked[0][0] < self._reject_below:
             score = ranked[0][0] if ranked else 0.0

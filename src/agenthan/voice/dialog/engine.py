@@ -72,7 +72,7 @@ from agenthan.voice.dialog.rules import (
     without_coupon_clauses,
 )
 from agenthan.voice.dialog.states import TERMINAL, State
-from agenthan.voice.matching import MenuMatcher
+from agenthan.voice.matching import MenuMatcher, normalize
 from agenthan.voice.nlu.base import Act, ActType, Nlu, NluContext
 from agenthan.voice.nlu.catalog import menu_catalog
 from agenthan.voice.store_config import RequiredOption, StoreConfig
@@ -160,6 +160,8 @@ _ASKS_FOR_DRINK = re.compile(
 _MENU_LIST_QUESTION = re.compile(
     r"(?:어떤|무슨|뭔|뭣|뭐)\s*메뉴|메뉴\s*(?:가|는|좀)?\s*(?:뭐|뭣|어떤|있|알려|추천|말해)"
     r"|뭐\s*(?:가\s*)?(?:있|팔|파)|추천")
+# 따뜻하게 달라는 옵션 말 ("따뜻하게", "뜨거운 걸로", "핫으로")
+_HOT_WORDS = re.compile(r"따뜻|따듯|뜨거|뜨겁|따끈|핫|(?i:hot)")
 # 아이스로 달라는 옵션 말 ("아이스로요", "차갑게요", "시원한 걸로")
 _ICE_WORDS = re.compile(r"아이스(?:로)?|차갑게|차가운|시원하게|시원한|(?i:iced?)")
 # 픽업 시각을 물었는데 몇 시에 올지 모른다는 말. 가장 빨리 되는 시각을 권한다(`_on_unhandled`)
@@ -821,6 +823,9 @@ class DialogEngine:
             return acts
         compact = _SPACES_PUNCT.sub("", text)
         if not compact or len(compact) > RESCUE_MAX_CHARS:
+            return acts
+        if _QUESTION_CUE.search(text):
+            # "메도빅이 뭐예요?"(7자)를 주문으로 담았다(2026-11-22 시연 대본). 묻는 말은 질문으로
             return acts
         if self._matcher.match(text, "").decision not in ("accept", "confirm"):
             return acts
@@ -2066,6 +2071,8 @@ class DialogEngine:
 
     @on("set_option", State.ORDERING)
     def _on_set_option(self, turn: _Turn, act: Act) -> None:
+        if self._swap_temperature(turn, act):
+            return
         act = self._option_only(act)
         index, item = self._pick_line(act)
         if index is not None:
@@ -2958,6 +2965,10 @@ class DialogEngine:
         kind, names = menus_of_kind(turn.heard, self._matcher.available())
         if not names:
             return False
+        if kind == "음료":
+            # 음료는 "잔"으로 세는 메뉴 전부(설명에 "음료"가 없는 홍차·라떼도), 갈래마다 하나씩 먼저
+            drinks = [m.name_ko for m in self._matcher.available() if templates.unit_of(m) == "잔"]
+            names = templates.diverse_drinks(drinks or names)
         self._say(turn, templates.menus_of_kind(kind, names))
         return True
 
@@ -2984,6 +2995,35 @@ class DialogEngine:
             return None
         said = " ".join((act.menu_text, act.option_text, act.free_text))
         return iced if _ICE_WORDS.search(said) else plain
+
+    def _swap_temperature(self, turn: _Turn, act: Act) -> bool:
+        """"아이스를 따뜻하게 바꿔줘"·"아메리카노 아이스로 해 줘": 담은 음료를 따뜻한 것 ↔
+        "아이스 ○○" 짝 메뉴로 바꾼다. 실통화(2026-11-22)에서 NLU가 옵션 "따뜻하게"·메뉴 말
+        "아이스를 따뜻하게"로 내서 엔진이 아이스 차 세 개 중에 고르라고 했고, 주문은 아이스
+        그대로 들어갔다. 바꿨으면 True."""
+        hot = bool(_HOT_WORDS.search(act.option_text))
+        iced = not hot and bool(_ICE_WORDS.search(act.option_text))
+        if not (hot or iced):
+            return False
+        names = {m.name_ko: m for m in self._matcher.available()}
+
+        def twin(item: MenuItem) -> MenuItem | None:
+            if hot and item.name_ko.startswith("아이스 "):
+                return names.get(item.name_ko.removeprefix("아이스 "))
+            if iced and not item.name_ko.startswith("아이스"):
+                return names.get(f"아이스 {item.name_ko}")
+            return None
+
+        lines = [(i, line, t) for i, line in enumerate(self._cart.lines) if (t := twin(line.item))]
+        if not lines:
+            return False
+        said = {normalize(act.menu_text), normalize(act.menu_guess)} - {""}
+        named = [row for row in lines
+                 if said & {normalize(row[1].item.name_ko), normalize(row[2].name_ko)}]
+        index, line, new = (named or lines)[-1]
+        self._replace_line(turn, index, replace(line, item=new))
+        turn.changed = True
+        return True
 
     def _iced_variant(self, item: MenuItem, option_text: str) -> MenuItem | None:
         """옵션 말에 "아이스"가 있고 "아이스 ○○" 메뉴가 따로 있으면 그 메뉴. 아니면 None."""

@@ -58,10 +58,10 @@ def test_pilot_records_happen_on_or_before_the_pilot_day(tmp_path):
 # 전화 주문 시연(2026-11-25 발표)에서 바로 쓰이는 쿠폰: 메뉴 이름 없이 주문 전체에 적용된다.
 PHONE_COUPON = {
     "id": "coupon-1",
-    "title": "전화 주문 1,000원 할인",
+    "title": "전화 주문 3,000원 할인",
     "discount_type": "amount",
-    "discount_value": 1000,
-    "min_order": 10000,
+    "discount_value": 3000,
+    "min_order": 17500,
     "start_date": "2026-11-02",
     "end_date": "2026-12-31",
     "status": "published",

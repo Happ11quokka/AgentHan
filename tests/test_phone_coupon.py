@@ -3,8 +3,8 @@
 
 바깥에서 보이는 것만 본다: 복창, 손님 화면 이벤트(`state`·`order`), 사장님 카드(SSE), 손님 주문
 현황(`GET /api/phone/orders/{id}`), DB 합계(테스트 DB가 있을 때). 금액을 말하거나 보여 주는 곳이
-모두 같은 낼 금액을 쓰는지 끝에서 끝까지 본다. 파일럿 가게에는 "전화 주문 1,000원 할인"(최소 주문
-10,000원, 11/02~12/31) 쿠폰이 이미 있다.
+모두 같은 낼 금액을 쓰는지 끝에서 끝까지 본다. 파일럿 가게에는 "전화 주문 3,000원 할인"(최소 주문
+17,500원, 11/02~12/31) 쿠폰이 이미 있다.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from fastapi.testclient import TestClient
 from test_db import TEST_URL
 from test_phone_menu import KEY, SESSIONS, _call, _client, _first_sse, _order_script, _session
 
-PILOT_COUPON = "전화 주문 1,000원 할인"
+PILOT_COUPON = "전화 주문 3,000원 할인"
 FIRST = {"title": "첫 주문 15% 할인", "discount_type": "percent", "discount_value": 15,
          "start_date": "2026-11-01", "end_date": "2026-11-30"}
 
@@ -46,7 +46,7 @@ def _readback(says: list[str]) -> str:
 
 def test_a_coupon_saved_in_the_assistant_is_read_back_on_the_next_call(tmp_path) -> None:
     """저장 전 통화는 파일럿 쿠폰뿐이다(메도빅 하나는 금액이 모자라 권유가 나오고, "네"로 권한
-    아메리카노를 담아 채운다). 저장 뒤 새 통화는 메도빅 하나로도 새 쿠폰이 복창에 쿠폰 이름·
+    펠메니를 담아 채운다). 저장 뒤 새 통화는 메도빅 하나로도 새 쿠폰이 복창에 쿠폰 이름·
     할인액·낼 금액으로 들어가고 주문서에 남는다. 가짜 STT는 통화마다 대본을 처음부터 읽는다:
     두 번째 통화는 권유가 없어 네 번째 말 "네"로 끝난다."""
     script = ("메도빅 하나요", "그게 다예요", "6시 반이요", "네", "네")
@@ -57,7 +57,7 @@ def test_a_coupon_saved_in_the_assistant_is_read_back_on_the_next_call(tmp_path)
         after, after_phone = _call(client, 4)
 
     assert "첫 주문" not in _readback(before_phone.says())
-    assert (before["subtotal"], before["discount"], before["total"]) == (12000, 1000, 11000)
+    assert (before["subtotal"], before["discount"], before["total"]) == (18500, 3000, 15500)
     assert before["order"]["coupon_name"] == PILOT_COUPON
     assert _readback(after_phone.says()) == (
         "주문 확인할게요. 메도빅 하나, 6시 반에 찾으러 오시고, 첫 주문 15% 할인 쿠폰이 있어서 "
@@ -85,7 +85,7 @@ def test_a_coupon_waiting_for_approval_does_not_reach_the_phone(tmp_path) -> Non
 def test_every_place_shows_the_same_payable_total(tmp_path) -> None:
     """복창, 손님 화면 `state`·`order` 이벤트, 사장님 카드, 주문 현황, DB 합계가 같은 낼 금액."""
     env = {"AGENTHAN_DB_URL": _migrated(TEST_URL)} if TEST_URL else {}
-    with _client(tmp_path, _order_script("메도빅 하나랑 아메리카노 하나요"), **env) as client:
+    with _client(tmp_path, _order_script("메도빅 두 개랑 아메리카노 하나요"), **env) as client:
         order, phone = _call(client, 4)
         order_id = order["order"]["id"]
         with client.stream("GET", f"/api/owner/stream?key={KEY}") as stream:
@@ -93,19 +93,19 @@ def test_every_place_shows_the_same_payable_total(tmp_path) -> None:
         status = client.get(f"/api/phone/orders/{order_id}").json()
 
     readback = _readback(phone.says())
-    assert f"{PILOT_COUPON} 쿠폰이 있어서 1,000원 빼고 모두 11,000원이에요." in readback
+    assert f"{PILOT_COUPON} 쿠폰이 있어서 3,000원 빼고 모두 16,500원이에요." in readback
     shown = [e for e in phone.events if e["type"] == "state" and e["dialog"] == "confirm"]
     assert shown and {(e["subtotal"], e["discount"], e["coupon_name"], e["total"])
-                      for e in shown} == {(12000, 1000, PILOT_COUPON, 11000)}
-    assert (order["subtotal"], order["discount"], order["total"]) == (12000, 1000, 11000)
+                      for e in shown} == {(19500, 3000, PILOT_COUPON, 16500)}
+    assert (order["subtotal"], order["discount"], order["total"]) == (19500, 3000, 16500)
     (card,) = board["orders"]
     assert (card["subtotal"], card["coupon_name"], card["discount"], card["total"]) == (
-        12000, PILOT_COUPON, 1000, 11000)
-    assert status["amount"] == {"subtotal": 12000, "discount": 1000,
+        19500, PILOT_COUPON, 3000, 16500)
+    assert status["amount"] == {"subtotal": 19500, "discount": 3000,
                                 "coupon_name": PILOT_COUPON,
-                                "coupon_label": f"{PILOT_COUPON} 쿠폰", "total": 11000}
+                                "coupon_label": f"{PILOT_COUPON} 쿠폰", "total": 16500}
     if TEST_URL:
-        assert _db_row(TEST_URL, order_id) == (11000, "coupon-1", PILOT_COUPON, 1000)
+        assert _db_row(TEST_URL, order_id) == (16500, "coupon-1", PILOT_COUPON, 3000)
 
 
 def test_a_call_without_a_usable_coupon_looks_as_before(tmp_path) -> None:
