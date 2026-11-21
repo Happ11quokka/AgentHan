@@ -150,3 +150,19 @@ def test_every_example_answer_is_grounded_in_the_example_facts() -> None:
         request = AnswerRequest(text, hcx_answer._EXAMPLE_FACTS)
         assert checked(parsed, request).kind == "answer", text
     assert any("달아요" in text and "후기" not in reply for text, reply in hcx_answer._EXAMPLES)
+
+
+def test_a_taste_answer_drops_hedges_and_pushy_tails() -> None:
+    """2026-11-22 실통화 "메도빅 많이 달아요?": 긴 군더더기("사람마다 입맛이 다르기 때문에 …
+    있습니다")와 권하는 말("맛있게 드실 수 있을 거예요")이 붙었다."""
+    facts = ("가게: 한양케이크",
+             "메뉴 메도빅 | 가격 7,500원 | 설명: 꿀을 넣은 얇은 시트와 크림을 쌓은 케이크")
+    say = ("메도빅은 꿀을 넣어서 만든 케이크이기 때문에 일반적으로 단 맛이 나는 편이지만, 사람마다 "
+           "입맛이 다르기 때문에 느끼는 정도는 다를 수 있습니다. 만약 단 맛을 좋아하신다면 "
+           "맛있게 드실 수 있을 거예요.")
+    reply = checked(AnswerReply("answer", say=say, evidence="꿀을 넣은 얇은 시트"),
+                    AnswerRequest("메도빅 많이 달아요", facts))
+    assert reply.say == "메도빅은 꿀을 넣어서 만든 케이크이기 때문에 단 맛이 나는 편이에요."
+    short = checked(AnswerReply("answer", say="꿀이 들어가서 달아요. 사람마다 다를 수 있어요.",
+                                evidence="꿀을 넣은 얇은 시트"), AnswerRequest("달아요?", facts))
+    assert short.say == "꿀이 들어가서 달아요."

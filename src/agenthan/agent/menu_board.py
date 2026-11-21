@@ -587,6 +587,8 @@ def register(store: DummyStore, items: list[BoardItem], knowledge: StoreKnowledg
                     {
                         "name": name,
                         "price": item.price,
+                        "aliases": [a for a in (dish.ko, *dish.aliases)
+                                    if re.search(r"[가-힣]", a) and a != name],
                         "name_native": dish.native,
                         "description": dish.description,
                         "ai": ["description"] + (["name"] if renamed else []),

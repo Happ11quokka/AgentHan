@@ -168,8 +168,10 @@ def test_an_option_that_no_menu_has_is_not_an_option() -> None:
     """NLU가 "추천 좀 해줘"를 요청·옵션으로 냈다. 예전에는 "어떤 메뉴에 해 드릴까요?"."""
     engine, _ = _engine()
     result = engine.handle("추천 좀 해줘", NOW)
-    assert result.utterances == ["메도빅, 나폴레옹, 아메리카노, 블린 있어요.", ASK_ORDER]
-    assert engine.handle("뭐 좋은 거 없나", NOW).utterances == result.utterances
+    # 추천·메뉴 전체 질문은 답변기 없이 가게 메뉴 순서대로 든다 (2026-11-22 실통화, 메뉴 71개 가게)
+    assert result.utterances == ["저희는 메도빅, 나폴레옹, 아메리카노, 블린이 있어요.", ASK_ORDER]
+    assert engine.handle("뭐 좋은 거 없나", NOW).utterances == [
+        "메도빅, 나폴레옹, 아메리카노, 블린 있어요.", ASK_ORDER]
     assert engine.handle("홀케이크로 줘", NOW).utterances[0].startswith("메도빅 홀케이크로 하나요.")
 
 

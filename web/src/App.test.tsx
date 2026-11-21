@@ -1678,3 +1678,23 @@ describe("새 대화의 메뉴", () => {
     }
   });
 });
+
+describe("시연 처음부터 (?naver=0)", () => {
+  test("이전 대화 기록을 지우고 새 대화로 시작하며, 주소에서 표시를 뗀다", async () => {
+    localStorage.setItem("agenthan.recent.v1", JSON.stringify([{ id: "old1", title: "사진으로 메뉴 올리기", at: Date.now() }]));
+    localStorage.setItem("agenthan.chat.v1.old1", JSON.stringify({ messages: [{ id: 1, role: "owner", text: "예전 말" }], log: [] }));
+    localStorage.setItem("agenthan.naverPlace.v1", "true");
+    window.history.pushState({}, "", "/?naver=0&menu=full");
+    try {
+      const { api } = await open();
+      expect(api.view).not.toHaveBeenCalledWith("old1");
+      expect(api.start).toHaveBeenCalledTimes(1);
+      expect(screen.queryByText("사진으로 메뉴 올리기", { selector: ".recent-title" })).not.toBeInTheDocument();
+      expect(localStorage.getItem("agenthan.chat.v1.old1")).toBeNull();
+      expect(window.location.search).toBe("?menu=full");
+      expect(screen.getByRole("button", { name: /네이버 플레이스 불러오기/ })).toBeInTheDocument();
+    } finally {
+      window.history.pushState({}, "", "/");
+    }
+  });
+});

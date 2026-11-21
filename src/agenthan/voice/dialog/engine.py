@@ -156,6 +156,10 @@ _DRINK_WORDS = re.compile(
 # 있어요?")은 답변기가 답한다
 _ASKS_FOR_DRINK = re.compile(
     rf"(?:{_DRINK_WORDS.pattern})\S*\s*(?:도\s*)?(?:있|돼|되|팔|파나|하나요|해요)")
+# 가게 메뉴를 통째로 묻는 말 ("어떤 메뉴 있어", "메뉴 뭐 있어요", "뭐 팔아요", "추천해 주세요")
+_MENU_LIST_QUESTION = re.compile(
+    r"(?:어떤|무슨|뭔|뭣|뭐)\s*메뉴|메뉴\s*(?:가|는|좀)?\s*(?:뭐|뭣|어떤|있|알려|추천|말해)"
+    r"|뭐\s*(?:가\s*)?(?:있|팔|파)|추천")
 # 아이스로 달라는 옵션 말 ("아이스로요", "차갑게요", "시원한 걸로")
 _ICE_WORDS = re.compile(r"아이스(?:로)?|차갑게|차가운|시원하게|시원한|(?i:iced?)")
 # 픽업 시각을 물었는데 몇 시에 올지 모른다는 말. 가장 빨리 되는 시각을 권한다(`_on_unhandled`)
@@ -1436,7 +1440,8 @@ class DialogEngine:
 
     def _answer_menu_info(self, turn: _Turn, act: Act) -> None:
         turn.answered = True
-        if self._say_menus_of_kind(turn):  # 종류 질문은 메뉴 설명으로 바로 (답변기보다 앞)
+        # 종류 질문·메뉴 전체 질문은 메뉴 설명·순서로 바로 (답변기보다 앞)
+        if self._say_menus_of_kind(turn) or self._say_menu_list(turn):
             self._answer_ready = None
             return
         item, unlisted = self._asked_item(act)
@@ -1527,6 +1532,8 @@ class DialogEngine:
             found = self._matcher.match(question)
             if found.decision in ("accept", "confirm") and found.item is not None:
                 item = found.item
+            elif found.decision == "choose" and found.candidates:
+                item = found.candidates[0]  # "불린이 뭐야" → 블리니·쿨리치: 앞의 것을 자세히
         facts = store_facts(self._config, self._menu, self._facts_reviews, notes,
                             focus_id=item.id if item else "")
         return AnswerRequest(question, facts, focus=item.name_ko if item else "",
@@ -1629,7 +1636,8 @@ class DialogEngine:
 
     def _answer_store_question(self, turn: _Turn, act: Act) -> None:
         turn.answered = True
-        if self._say_menus_of_kind(turn):  # 종류 질문은 메뉴 설명으로 바로 (답변기보다 앞)
+        # 종류 질문·메뉴 전체 질문은 메뉴 설명·순서로 바로 (답변기보다 앞)
+        if self._say_menus_of_kind(turn) or self._say_menu_list(turn):
             self._answer_ready = None
             return
         if self._answerer is None:
@@ -1732,6 +1740,8 @@ class DialogEngine:
         result = self._matcher.match(act.menu_text, act.menu_guess)
         if result.decision == "accept" and result.item is not None:
             return result.item
+        if (paired := self._hot_or_iced(result, act, turn)) is not None:
+            return paired
         if result.decision == "confirm" and result.item is not None:
             item = result.item
             searched = self._searched_menus(act)
@@ -2928,6 +2938,18 @@ class DialogEngine:
     def _available_names(self) -> list[str]:
         return [m.name_ko for m in self._matcher.available()]
 
+    def _say_menu_list(self, turn: _Turn) -> bool:
+        """"어떤 메뉴 있어?"·"메뉴 뭐 있어요?"·"추천해 주세요"는 답변기 없이 가게 메뉴 순서대로
+        네 개를 든다(사진 있는 대표 메뉴가 앞). 메뉴가 71개인 가게에서 답변기가 "모르겠어요,
+        사장님께 전해 둘게요"라고 했다(실통화 2026-11-22). 답했으면 True."""
+        if not _MENU_LIST_QUESTION.search(turn.heard):
+            return False
+        names = self._available_names()
+        if not names:
+            return False
+        self._say(turn, templates.menu_list(names))
+        return True
+
     def _say_menus_of_kind(self, turn: _Turn) -> bool:
         """종류 질문("음료 뭐 있어요?", "케이크는 뭐 있어요?")을 가게 메뉴의 종류·설명으로 답한다.
         메뉴판 순서대로 네 개까지라 대표 메뉴가 먼저 나온다. 답변기는 이름에 "케이크"가 든 메뉴만
@@ -2950,6 +2972,18 @@ class DialogEngine:
             return
         self._say(turn, templates.not_on_menu(self._available_names(),
                                               self._drinks_if_asked(turn, act)))
+
+    def _hot_or_iced(self, result: Any, act: Act, turn: _Turn) -> MenuItem | None:
+        """"○○"과 "아이스 ○○" 사이에서 고르라는 판정이면 묻지 않고 고른다: 손님 말에 "아이스"
+        (차가운·시원한)가 있으면 아이스, 없으면 따뜻한 것. 실통화(2026-11-22) "아이스 아메리칸노"를
+        받아 적은 글이 조금 틀려 두 메뉴가 비겼고, "아이스로 줘"를 답으로 못 받아 주문이 멈췄다."""
+        if result.decision != "choose" or len(result.candidates) != 2:
+            return None
+        plain, iced = sorted(result.candidates, key=lambda m: m.name_ko.startswith("아이스"))
+        if iced.name_ko != f"아이스 {plain.name_ko}":
+            return None
+        said = " ".join((act.menu_text, act.option_text, act.free_text))
+        return iced if _ICE_WORDS.search(said) else plain
 
     def _iced_variant(self, item: MenuItem, option_text: str) -> MenuItem | None:
         """옵션 말에 "아이스"가 있고 "아이스 ○○" 메뉴가 따로 있으면 그 메뉴. 아니면 None."""

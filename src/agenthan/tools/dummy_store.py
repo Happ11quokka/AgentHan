@@ -328,7 +328,9 @@ class DummyStore:
                         "id": str(uuid.uuid4()),
                         "name": " ".join(name.split()),
                         "price": price,
-                        "aliases": [],
+                        # 외국 음식 사전의 다른 이름(블리니 ↔ 블린). 전화가 손님 말을 맞출 때 쓴다
+                        "aliases": [a for a in item.get("aliases", []) if isinstance(a, str)
+                                    and normalize(a) and normalize(a) != key],
                     }
                     for key in ("name_native", "description"):
                         value = item.get(key)

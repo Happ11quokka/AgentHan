@@ -153,7 +153,11 @@ _DENIES = re.compile(
 _PROMISES = re.compile(r"드릴게요|드리겠|해\s*드릴|빼\s*드|담아|준비해\s*둘|바꿔\s*드")
 # 묻지 않은 권하는 말. 지시문으로 막아도 가끔 붙어서 그 문장만 뗀다
 _PUSHY = re.compile(r"드셔\s*보|추천\s*드려요|어떠세요|어떠실까요|참고|좋을\s*(?:거|것)\s*같"
-                    r"|주문해\s*주|걱정")
+                    r"|주문해\s*주|걱정|드실\s*수\s*있|좋아하신다면|좋아하시면")
+# 맛 답의 군더더기 마디("…편이지만, 사람마다 입맛이 다르기 때문에 느끼는 정도는 다를 수 있습니다").
+# 문장째 버리면 답이 없어지므로 그 마디만 뗀다 (2026-11-22 "메도빅 많이 달아요?")
+_HEDGE = re.compile(r"(이)?(?:지만|는데|나)?,?\s*(?:사람마다|개인에 따라|개인차)[^.?!]*")
+_GENERALLY = re.compile(r"\s*일반적으로\s*")
 # 한 문장 끝에 붙은 권하는 말("…촉촉하다고 하니 참고 부탁드려요")은 그 꼬리만 고친다
 _PUSHY_TAIL = re.compile(r"(다고|라고) 하니 참고 (?:부탁드려요|해\s*주세요|하세요)\.")
 # 메뉴 이름만 늘어놓은 답("○○, ○○ 있어요")에서 이름을 빼고 남아도 되는 말
@@ -201,6 +205,12 @@ def checked(reply: AnswerReply, request: AnswerRequest) -> AnswerReply:
     if reply.kind != "answer":
         return reply
     say = " ".join(reply.say.replace("+", "").split())
+    # "…편이지만, 사람마다 …" → "…편이에요"
+    say = _GENERALLY.sub(" ", _HEDGE.sub(lambda m: "이에요" if m[1] else "", say)).strip()
+    say = re.sub(r"(?<=[가-힣])\s+(?=[.?!])", "", say)
+    say = re.sub(r"([.?!])(?:\s*[.?!])+", r"\1", say)  # 마디를 떼고 남은 겹친 마침표
+    if say and say[-1] not in ".?!":
+        say += "."
     say = _PUSHY_TAIL.sub(r"\1 하세요.", say)
     say = " ".join(part for part in _SENTENCE_END.split(say) if not _PUSHY.search(part))
     if not say:
