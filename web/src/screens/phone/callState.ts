@@ -137,6 +137,10 @@ export interface CallState {
   begunTurn: number
   /** 서버가 지금 턴의 말 끊기를 받는다(state.interruptible) */
   interruptible: boolean
+  /** 엔진 대화 단계(`state.dialog`). 'confirm'이면 복창("… 맞으세요?") 중이거나 그 답을 기다린다 */
+  dialog: string | null
+  /** [주문 확인]을 누른 턴. 같은 턴에 두 번 보내지 않는다. 없으면 -1 */
+  confirmTurn: number
   /** 이 통화의 음성 끼어들기(call.ready). null이면 반이중: 봇이 말하는 동안 0 프레임 */
   bargeIn: BargeMode | null
   /** 말 끊기로 멈춘 마지막 턴. 이 턴 이하의 봇 오디오는 버린다(8바이트 헤더의 turn). 없으면 -1 */
@@ -180,6 +184,8 @@ export type CallAction =
   | { type: 'playback.begun'; turn: number }
   | { type: 'playback.finished'; turn: number }
   | { type: 'interrupt' }
+  /** 화면의 [주문 확인]: 복창을 끝까지 듣지 않고 "네"로 확정한다(`user.confirm`) */
+  | { type: 'confirm' }
   | { type: 'audio.state'; state: string }
   | { type: 'link.slow'; slow: boolean }
   | { type: 'socket.closed'; code?: number }
@@ -193,6 +199,8 @@ export const initialCallState: CallState = {
   micCloseAt: 'state',
   begunTurn: -1,
   interruptible: false,
+  dialog: null,
+  confirmTurn: -1,
   bargeIn: null,
   cutTurn: -1,
   captions: [],
@@ -247,6 +255,16 @@ export function callReducer(state: CallState, action: CallAction): CallState {
       // 감지는 200ms 넘게 이어진 소리만 말로 본다
       if (!canInterrupt(state)) return state
       return { ...state, botTalking: false, interruptible: false, cutTurn: state.turn }
+    case 'confirm':
+      if (!canConfirm(state)) return state
+      return {
+        ...state,
+        botTalking: false,
+        interruptible: false,
+        cutTurn: state.turn,
+        confirmTurn: state.turn,
+        captions: [...state.captions, { who: 'guest', turn: state.turn, text: '네 (화면에서 주문 확인)' }],
+      }
     case 'audio.state': {
       const audioBlocked = action.state === 'suspended' || action.state === 'interrupted'
       return audioBlocked === state.audioBlocked ? state : { ...state, audioBlocked }
@@ -308,6 +326,7 @@ function onServer(state: CallState, event: ServerEvent): CallState {
         total: event.total,
         discount: discountOf(event),
         interruptible: event.interruptible === true && !cut,
+        dialog: event.dialog ?? null,
         approval: event.approval === undefined ? state.approval : event.approval,
       }
       // playback이면 여기서 닫지 않는다. 이 턴의 소리가 실제로 시작할 때(`playback.begun`) 닫는다
@@ -353,6 +372,21 @@ export function micLive(state: CallState): boolean {
 /** "말 끝" 버튼(user.end_of_speech)을 받을 수 있는 국면인가. 서버도 listening·thinking만 받는다. */
 export function canEndSpeech(state: CallState): boolean {
   return state.status === 'live' && (state.phase === 'listening' || state.phase === 'thinking')
+}
+
+/**
+ * [주문 확인] 버튼을 보이고 받을 수 있나. 엔진이 확인 단계(복창 중·복창 뒤 답 기다림)이고 봇이
+ * 말하는 중이거나 듣는 중일 때. 복창은 말 끊기를 막지만 이 버튼은 화면의 주문서를 보고 누르므로 받는다.
+ * 서버도 같은 때만 받는다(`_confirm_by_button`)
+ */
+export function canConfirm(state: CallState): boolean {
+  return (
+    state.status === 'live' &&
+    state.dialog === 'confirm' &&
+    (state.phase === 'speaking' || state.phase === 'listening') &&
+    state.approval === null &&
+    state.turn > state.confirmTurn
+  )
 }
 
 /** "말 끊기" 버튼을 보이고 받을 수 있나. 서버가 허용한 턴의 봇 소리가 나는 중일 때만. */

@@ -6,6 +6,7 @@ import {
   type CustomerText,
   type ServerEvent,
   callReducer,
+  canConfirm,
   canEndSpeech,
   canInterrupt,
   initialCallState,
@@ -401,5 +402,31 @@ describe('owner approval status on the call screen (주문 승인 티켓 09)', (
     const s = run(dial, micReady, ready, stateWith(5, approval('timeout')), ended, { type: 'socket.closed' })
     expect(s.approval?.status).toBe('timeout')
     expect(callReducer(s, dial).approval).toBeNull()
+  })
+})
+
+describe('confirm button (2026-11-22)', () => {
+  const readback = (turn: number, phase: 'speaking' | 'listening' | 'thinking' = 'speaking'): CallAction => ({
+    type: 'server',
+    event: { type: 'state', turn, phase, interruptible: false, dialog: 'confirm', cart: [], total: 17500 },
+  })
+  const confirm: CallAction = { type: 'confirm' }
+
+  it('shows only while the engine reads back the order or waits for the answer', () => {
+    expect(canConfirm(run(dial, micReady, ready, speaking(2)))).toBe(false)
+    expect(canConfirm(run(dial, micReady, ready, readback(3)))).toBe(true)
+    expect(canConfirm(run(dial, micReady, ready, readback(3, 'listening')))).toBe(true)
+    expect(canConfirm(run(dial, micReady, ready, readback(3, 'thinking')))).toBe(false)
+  })
+
+  it('cuts the readback even though the interrupt button is blocked, and sends once per turn', () => {
+    const before = run(dial, micReady, ready, readback(3))
+    expect(canInterrupt(before)).toBe(false)
+    const after = callReducer(before, confirm)
+    expect(after.cutTurn).toBe(3)
+    expect(after.botTalking).toBe(false)
+    expect(after.captions.at(-1)).toEqual({ who: 'guest', turn: 3, text: '네 (화면에서 주문 확인)' })
+    expect(canConfirm(after)).toBe(false)
+    expect(callReducer(after, confirm)).toBe(after)
   })
 })

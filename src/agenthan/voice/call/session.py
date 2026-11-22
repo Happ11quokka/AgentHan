@@ -712,6 +712,8 @@ class CallSession:
             self._on_playback_done(turn, seq, event.get("output_latency"))
         elif kind == "user.interrupt":  # 말 끊기 버튼 (티켓 05)
             self._interrupt(turn, "button")
+        elif kind == "user.confirm":  # 화면의 [주문 확인] 버튼
+            self._confirm_by_button(turn)
         elif kind == "playback.interrupted":
             self._on_playback_interrupted(turn, seq, event.get("played_ms"))
         elif kind == "client.metrics":
@@ -1865,6 +1867,24 @@ class CallSession:
         if self.done or turn != self._turn or not self._interruptible():
             return
         self._cut(turn, by)
+
+    def _confirm_by_button(self, turn: int) -> int | None:
+        """화면의 [주문 확인] 버튼: 복창("… 맞으세요?") 중이거나 그 뒤에 "네"라고 한 것으로 본다.
+
+        손님이 화면의 주문서·금액을 보고 누르므로 복창을 끝까지 듣지 않아도 된다(2026-11-22
+        시연 요청). 그래서 끊기를 막는 복창 턴도 이 버튼으로는 끊는다. 엔진이 확인 단계(CONFIRM)이고
+        봇이 말하는 중이거나 듣는 중일 때만 받는다. 연 턴 번호를 돌려준다(못 받았으면 None)
+        """
+        result = self._last
+        if (self.done or self._terminal or result is None or result.state is not State.CONFIRM
+                or turn != self._turn or self._phase not in ("speaking", "listening")):
+            return None
+        if self._phase == "speaking":
+            self._cut(turn, "confirm")
+        approval = self._approval_ready()  # 손님이 "네"라고 한 턴과 같이 사장님 확인을 연다
+        in_call = self._settings.approval_wait_s > 0
+        return self.bot_turn("confirm_button", lambda engine, now: engine.handle(
+            "네", now, approval=approval, wait_in_call=in_call))
 
     def _cut(self, turn: int, by: str) -> None:
         """지금 말하는 턴을 끊는다. 음성 끼어들기(`by: voice`)는 버튼 막기와 따로 판정한다."""

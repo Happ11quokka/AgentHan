@@ -575,3 +575,56 @@ def test_aa_shortened_by_stt_is_still_iced_americano() -> None:
         engine.handle("메도빅 하나요", NOW)
         lines = [(line.item.name_ko, line.qty) for line in engine.handle(said, NOW).cart.lines]
         assert lines == [("메도빅", 1), ("아이스 아메리카노", 1)], said
+
+
+def test_the_0912_call_ok_takes_the_offer_and_iced_swaps_the_drink() -> None:
+    """2026-11-22 09:12 실통화(call-c8139c699777). 쿠폰 권유 "아메리카노 하나 더 담으실까요?"에
+    "음 좋아"를 NLU가 "그게 다예요"로 읽어 권한 아메리카노를 안 담고 16,000원으로 복창했다.
+    "아메리카노를 아이스로 바꿔줘"는 NLU가 수량 바꾸기로 내서 따뜻한 그대로 두었다."""
+    from agenthan.voice.dialog.coupons import Coupon
+
+    menu = [MenuItem("m1", "메도빅", 7500), MenuItem("m3", "머랭롤", 8500),
+            MenuItem("d1", "아메리카노", 4500), MenuItem("d2", "아이스 아메리카노", 5000)]
+
+    class _Store(_IcedStore):
+        def list_menu(self) -> list[MenuItem]:
+            return list(menu)
+
+        def get_menu(self, menu_id: str) -> MenuItem | None:
+            return next((m for m in menu if m.id == menu_id), None)
+
+    coupon = Coupon.from_json({"id": "c1", "title": "전화 주문 3,000원 할인",
+                               "discount_type": "amount", "discount_value": 3000,
+                               "min_order": 17500,
+                               "start_date": "2026-11-01", "end_date": "2026-12-31"})
+    nlu = _Nlu({
+        "메도빅 하나요": [Act("add_item", menu_text="메도빅", qty=1)],
+        "머랭롤 하나 줘": [Act("add_item", menu_text="머랭롤", qty=1)],
+        "그게 다야": [Act("done_ordering")],
+        "한 시간 뒤에 갈게": [Act("set_pickup_time", time_text="한 시간 뒤에")],
+        "음 좋아": [Act("done_ordering")],  # 실통화 NLU 그대로 (규칙이 먼저 받아야 한다)
+        "아메리카노를 아이스로 바꿔줘.": [
+            Act("change_qty", menu_text="아메리카노", menu_guess="아메리카노", qty=1)],
+    })
+    engine = DialogEngine(_Store(), nlu, StoreConfig.from_fixture(),  # type: ignore[arg-type]
+                          order_id="o-0912", coupons=[coupon])  # type: ignore[list-item]
+    engine.start(NOW)
+    for said in ("메도빅 하나요", "머랭롤 하나 줘", "그게 다야"):
+        engine.handle(said, NOW)
+    assert "아메리카노 하나 더 담으실까요?" in " ".join(
+        engine.handle("한 시간 뒤에 갈게", NOW).utterances)
+    readback = " ".join(engine.handle("음 좋아", NOW).utterances)
+    assert "메도빅 하나, 머랭롤 하나, 아메리카노 한 잔" in readback
+    assert "17,500원" in readback
+    r = engine.handle("아메리카노를 아이스로 바꿔줘.", NOW)
+    assert [line.item.name_ko for line in r.cart.lines] == ["메도빅", "머랭롤", "아이스 아메리카노"]
+    assert r.state is State.CONFIRM
+    assert "18,000원" in " ".join(r.utterances)
+
+
+def test_a_temperature_word_without_a_twin_in_the_cart_is_left_to_the_nlu() -> None:
+    # 장바구니에 짝 있는 음료가 없으면 "아이스로 주세요"를 바꾸기로 보지 않는다
+    engine = DialogEngine(_IcedStore(), _Nlu({}), StoreConfig.from_fixture(),  # type: ignore[arg-type]
+                          order_id="o-temp")
+    engine.start(NOW)
+    assert engine._temperature_change("아이스로 주세요", [Act("unknown")]) == [Act("unknown")]

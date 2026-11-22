@@ -321,6 +321,20 @@
   color: #fff;
 }
 
+.phone-btn-confirm {
+  width: 100%;
+  margin-top: 12px;
+  background: var(--phone-accent);
+  border-color: var(--phone-accent);
+  color: #fff;
+  font-weight: 700;
+}
+
+.phone-btn-confirm:active {
+  background: var(--phone-accent-press);
+  border-color: var(--phone-accent-press);
+}
+
 .phone-btn-interrupt {
   border-color: var(--phone-accent);
   background: var(--phone-accent-soft);

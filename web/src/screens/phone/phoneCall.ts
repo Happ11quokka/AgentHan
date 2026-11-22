@@ -11,6 +11,7 @@ import {
   SLOW_LINK_BYTES,
   type ServerEvent,
   callReducer,
+  canConfirm,
   canInterrupt,
   initialCallState,
   micLive,
@@ -138,6 +139,22 @@ export class PhoneCall {
     this.dispatch({ type: 'interrupt' })
     this.send({ type: 'user.interrupt', turn })
     this.send({ type: 'playback.interrupted', turn, seq: spot.seq, played_ms: spot.playedMs })
+  }
+
+  /**
+   * [주문 확인] 버튼. 복창을 듣는 중이면 재생을 멈추고 이 턴 오디오를 버린 뒤 `user.confirm`을 보낸다.
+   * 서버는 그 턴을 끊고 "네"로 받아 주문을 넣는다(마무리 인사는 다음 턴으로 온다).
+   */
+  confirmOrder(): void {
+    if (!canConfirm(this.state)) return
+    const turn = this.state.turn
+    const speaking = this.state.phase === 'speaking'
+    const spot = speaking ? (this.player?.interrupt(turn) ?? { seq: 0, playedMs: 0 }) : null
+    this.cue?.stop()
+    this.clocks.delete(turn)
+    this.dispatch({ type: 'confirm' })
+    this.send({ type: 'user.confirm', turn })
+    if (spot) this.send({ type: 'playback.interrupted', turn, seq: spot.seq, played_ms: spot.playedMs })
   }
 
   /** AudioContext가 suspended·interrupted일 때 화면의 "소리 다시 켜기" 버튼. */

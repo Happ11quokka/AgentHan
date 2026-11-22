@@ -301,3 +301,46 @@ def test_a_bot_turn_after_an_interrupt_gets_a_new_turn_number(tmp_path) -> None:
     c, turn = run(call())
     assert turn == 2
     assert 2 in {f.turn for f in c.out.frames}
+
+
+def test_the_confirm_button_cuts_the_readback_and_places_the_order(tmp_path) -> None:
+    # 화면의 [주문 확인] (2026-11-22 시연 요청): 손님은 주문서·금액을 화면으로 보고 누르므로
+    # 복창을 끝까지 기다리지 않는다. 끊기를 막는 복창 턴도 이 버튼으로는 끊고 "네"로 받는다
+    stt = FakeSttStream(replies=ORDER_SCRIPT[:3])
+    tts = CancelAwareTts(delays={"맞으세요?": 5.0})
+
+    async def call() -> Call:
+        async with Call(tmp_path, stt=stt, tts=tts) as c:
+            await c.start()
+            for turn in (1, 2):
+                await c.turn(turn)
+            await c.say()
+            await c.out.wait_for("bot.say", turn=3)
+            assert c.out.of("state", 3)[-1]["dialog"] == "confirm"
+            await c.session.feed_event({"type": "user.confirm", "turn": 3})
+            await c.out.wait_for("bot.done", turn=4)
+            await c.played(4)
+            await asyncio.wait_for(c.session.wait_done(), 3)
+            return c
+
+    c = run(call())
+    assert "맞으세요?" in tts.cancelled
+    (order,) = c.out.of("order")
+    assert order["order"]["status"] == "confirmed"
+    assert c.out.of("call.ended")[0]["reason"] == "confirmed"
+
+
+def test_the_confirm_button_is_ignored_before_the_readback(tmp_path) -> None:
+    stt = FakeSttStream(replies=["메도빅 하나요"])
+
+    async def call() -> Call:
+        async with Call(tmp_path, stt=stt) as c:
+            await c.start()
+            await c.turn(1)
+            turn = c.session._confirm_by_button(1)
+            await c.session.feed_event({"type": "call.end", "turn": 1})
+            assert turn is None
+            return c
+
+    c = run(call())
+    assert c.out.of("order") == []
