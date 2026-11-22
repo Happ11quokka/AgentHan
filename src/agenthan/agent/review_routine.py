@@ -171,6 +171,25 @@ class ReviewRoutine:
             "text": f"{when} 리뷰 요약 받는 중" if when else "정기 보고 꺼짐",
         }
 
+    def overview(self, drafts: bool) -> str:
+        """루틴 현황 조회 답: 화면 사이드카의 세 루틴이 지금 켜져 있는지 한 줄씩."""
+        settings = self.settings()
+        when = schedule_text(settings)
+        alert = settings.get("alert", "negative") != "none"
+
+        def on(flag: bool) -> str:
+            return "켜짐" if flag else "꺼짐"
+
+        return "\n".join(
+            [
+                "지금 루틴 상태예요.",
+                f"- 리뷰 정기 보고: {f'켜짐 ({when})' if when else '꺼짐'}",
+                f"- 답글 초안 미리 쓰기: {on(drafts)}",
+                f"- 나쁜 리뷰 바로 알림: {on(alert)}",
+                "바꾸려면 화면의 루틴 설정에서 켜고 끌 수 있어요.",
+            ]
+        )
+
     def take(self) -> list[dict]:
         out, self.outbox = self.outbox, []
         return out

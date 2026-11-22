@@ -161,6 +161,8 @@ class Session:
         assistant.clock = clock  # 리뷰 보고 미리보기의 '다음 보고' 시각도 같은 시계로
         # 리뷰 정기 보고(#98): 조회할 때마다 기한 지난 보고를 대화 메시지로 쌓는다
         self.routine = ReviewRoutine(assistant, clock)
+        # 루틴 현황 조회("지금 돌아가는 루틴 알려 줘"): 계획기가 화면과 같은 값으로 답한다
+        assistant.routine_overview = lambda: self.routine.overview(self.drafts)
         self.lock = threading.Lock()  # OwnerAssistant keeps turn state; one turn at a time.
 
     def _photo_path(self, name: str) -> str:
