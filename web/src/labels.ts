@@ -309,6 +309,35 @@ export const ROUTINE_TEXT = {
   alertOnHint: "안 좋은 리뷰가 들어오면 바로 대화로 알려 드려요",
   alertOffHint: "안 좋은 리뷰도 정기 보고·리뷰 탭에서만 봐요",
 } as const;
+
+/** 비서 제안에서 켜는 새 루틴(ADR-0011): 사이드카 한 줄의 이름·스위치 글자·설명. */
+export const WATCH_TEXT = {
+  conversion_watch: {
+    name: "주간 전환율 점검",
+    on: "점검 받아두기",
+    off: "점검 받지 말기",
+    hint: "매주 월요일 09:00에 조회·전환율 변화를 알려 드려요",
+    turnedOn: "주간 전환율 점검을 켰어요",
+    turnedOnHint: "매주 월요일 09:00에 조회·전환율 변화를 알려 드려요. 오른쪽 루틴 설정에서 끌 수 있어요.",
+  },
+  keyword_watch: {
+    name: "새 검색어 알림",
+    on: "알려 주기",
+    off: "알리지 않기",
+    hint: "대표키워드에 없는 검색어가 많이 들어오면 알려 드려요",
+    turnedOn: "새 검색어 알림을 켰어요",
+    turnedOnHint: "대표키워드에 없는 검색어가 많이 들어오면 알려 드려요. 오른쪽 루틴 설정에서 끌 수 있어요.",
+  },
+} as const;
+
+export const ROUTINE_SUGGEST_TEXT = {
+  section: "루틴 제안",
+  heading: "이런 루틴도 켜 보세요",
+  lead: "우리 가게 최근 숫자를 보고 골랐어요. 켜 두면 비서가 때마다 알아서 알려 드려요. 언제든 끌 수 있어요.",
+  tag: "루틴",
+  later: "나중에",
+  undo: "되돌리기",
+} as const;
 export const FREQUENCY_TEXT: Array<[ReportFrequency, string]> = [
   ["daily", "매일"],
   ["weekly", "매주"],

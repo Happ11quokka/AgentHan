@@ -173,3 +173,55 @@ def test_unknown_sessions_have_no_review_stats_or_suggestions(tmp_path):
     api = client(tmp_path)
     assert review_stats(api, "nope").status_code == 404
     assert api.get("/assistant/sessions/nope/suggestions").status_code == 404
+
+
+# ── 비서 제안: 가게 상황에 맞는 새 루틴 (ADR-0011) ──
+
+
+def with_unknown_search_term(tmp_path, session_id):
+    """데모 시나리오 가게: 메도빅이 대표키워드·메뉴 이름에 없다(시드 가게는 둘 다 있다)."""
+    store = DummyStore(tmp_path / session_id / "store.json")
+    data = store.read()
+    data["shop"]["keywords"] = ["러시안 베이커리", "이태원 케이크", "러시아 디저트"]
+    data["menus"] = [m for m in data["menus"] if m["name"] != "메도빅"]
+    store.write(data)
+
+
+def routine_kinds(api, session_id):
+    body = api.get(f"/assistant/sessions/{session_id}/suggestions").json()
+    return [c["kind"] for c in body["routines"]]
+
+
+def test_suggestions_carry_routine_cards_apart_from_the_one_off_items(tmp_path):
+    api = client(tmp_path)
+    session_id = start(api)
+    with_unknown_search_term(tmp_path, session_id)
+    body = api.get(f"/assistant/sessions/{session_id}/suggestions").json()
+    assert [c["kind"] for c in body["routines"]] == ["conversion_watch", "keyword_watch"]
+    for card in body["routines"]:
+        assert card["title"] and card["evidence"] and card["action"] and card["source"]
+    assert not {"conversion_watch", "keyword_watch"} & {i["kind"] for i in body["items"]}
+    assert any(i["kind"] == "conversion_drop" for i in body["items"])  # 지금 할 일 카드는 그대로
+
+
+def test_a_term_that_is_already_a_menu_or_keyword_gets_no_search_routine(tmp_path):
+    api = client(tmp_path)
+    session_id = start(api)  # 시드 가게는 메도빅이 메뉴 이름이다
+    assert routine_kinds(api, session_id) == ["conversion_watch"]
+
+
+def test_turning_a_new_routine_on_takes_its_card_away_and_off_brings_it_back(tmp_path):
+    api = client(tmp_path)
+    session_id = start(api)
+    with_unknown_search_term(tmp_path, session_id)
+
+    def put(**body):
+        return api.put(f"/assistant/sessions/{session_id}/routines", json=body)
+
+    assert put(keyword_watch=True).json()["routines"]["keyword_watch"] is True
+    assert routine_kinds(api, session_id) == ["conversion_watch"]
+    put(conversion_watch=True)
+    assert routine_kinds(api, session_id) == []
+
+    put(keyword_watch=False)
+    assert routine_kinds(api, session_id) == ["keyword_watch"]  # 조건이 아직 맞아 제안으로 돌아온다

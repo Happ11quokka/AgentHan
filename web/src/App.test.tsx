@@ -1517,6 +1517,69 @@ describe("비서 제안", () => {
   });
 });
 
+describe("비서 제안: 이런 루틴도 켜 보세요 (ADR-0011)", () => {
+  const ROUTINES = { drafts: false, report: { enabled: false, frequency: null, weekday: "mon", time: "09:00" } };
+
+  async function openPage(api = fakeApi()) {
+    api.start.mockResolvedValueOnce({ session_id: "s1", place: SEED, pending: [], routines: ROUTINES } as never);
+    const utils = await open(api);
+    await utils.user.click(await screen.findByRole("button", { name: /비서 제안/ }));
+    const page = within(await screen.findByRole("region", { name: "비서 제안" }));
+    return { ...utils, api, page };
+  }
+
+  test("루틴 구역이 일회성 카드보다 위에 있고, 카드마다 이 가게 숫자를 근거로 보인다", async () => {
+    const { page } = await openPage();
+    const section = await page.findByRole("region", { name: "루틴 제안" });
+    expect(within(section).getByText("이런 루틴도 켜 보세요")).toBeInTheDocument();
+    expect(within(section).getByText(/평균 10.0%였던 예약·주문 전환이 이번 주 6.7%/)).toBeInTheDocument();
+    expect(within(section).getByRole("button", { name: "알려 받기" })).toBeInTheDocument();
+    const firstOneOff = page.getByText("대표키워드 설정");
+    expect(section.compareDocumentPosition(firstOneOff) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  test("[점검 받아두기]는 대화 턴 없이 루틴을 켜고, 켰어요 상태에서 되돌릴 수 있다", async () => {
+    const { user, api, page } = await openPage();
+    api.setRoutines.mockResolvedValueOnce({ place: SEED, pending: [], routines: { ...ROUTINES, conversion_watch: true } });
+    await user.click(await page.findByRole("button", { name: "점검 받아두기" }));
+    expect(api.setRoutines).toHaveBeenLastCalledWith("s1", { conversion_watch: true });
+    expect(await page.findByText("주간 전환율 점검을 켰어요")).toBeInTheDocument();
+    expect(api.say).not.toHaveBeenCalled();
+
+    api.setRoutines.mockResolvedValueOnce({ place: SEED, pending: [], routines: { ...ROUTINES, conversion_watch: false } });
+    await user.click(page.getByRole("button", { name: "되돌리기" }));
+    expect(api.setRoutines).toHaveBeenLastCalledWith("s1", { conversion_watch: false });
+    expect(await page.findByRole("button", { name: "점검 받아두기" })).toBeInTheDocument();
+  });
+
+  test("켜면 사이드카 루틴 설정에 한 줄이 붙는다", async () => {
+    const { user, api, page } = await openPage();
+    const side = within(screen.getByRole("region", { name: "루틴 설정" }));
+    expect(side.queryByRole("switch", { name: "새 검색어 알림" })).not.toBeInTheDocument();
+    api.setRoutines.mockResolvedValueOnce({ place: SEED, pending: [], routines: { ...ROUTINES, keyword_watch: true } });
+    await user.click(await page.findByRole("button", { name: "알려 받기" }));
+    const row = await side.findByRole("switch", { name: "새 검색어 알림" });
+    expect(row).toHaveAttribute("aria-checked", "true");
+  });
+
+  test("[나중에]는 그 루틴 카드만 치운다", async () => {
+    const { user, page } = await openPage();
+    const section = within(await page.findByRole("region", { name: "루틴 제안" }));
+    const card = section.getByText(/평균 10.0%였던/).closest("article") as HTMLElement;
+    await user.click(within(card).getByRole("button", { name: "나중에" }));
+    expect(section.queryByText(/평균 10.0%였던/)).not.toBeInTheDocument();
+    expect(section.getByText(/‘메도빅’이 이번 주 158번/)).toBeInTheDocument();
+  });
+
+  test("저장이 실패하면 카드는 그대로 두고 이유를 보인다", async () => {
+    const { user, api, page } = await openPage();
+    api.setRoutines.mockRejectedValueOnce(new Error("boom"));
+    await user.click(await page.findByRole("button", { name: "점검 받아두기" }));
+    expect(await page.findByRole("alert")).toHaveTextContent("설정을 바꾸지 못했어요");
+    expect(page.getByRole("button", { name: "점검 받아두기" })).toBeInTheDocument();
+  });
+});
+
 describe("가게 기본 정보 입력 블록", () => {
   const INFO = { name: "한양케이크 HANYANG CAKE", address: "서울시 용산구 가상로 0", phone: "02-000-0000", introduction: "작은 러시안 베이커리예요." };
   const PLACE = { ...SEED, business_info: INFO };
