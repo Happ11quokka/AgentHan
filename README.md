@@ -5,6 +5,12 @@
 
 > NAVER Cloud AI 챌린지 출품작 · 팀 에이전트한
 
+<p>
+  <a href="https://www.youtube.com/watch?v=ZUrAI2gzJ4o"><img src="https://img.shields.io/badge/%EC%86%8C%EA%B0%9C%20%EC%98%81%EC%83%81-YouTube-FF0000?logo=youtube&logoColor=white" alt="소개 영상" /></a>
+  <a href="https://www.youtube.com/watch?v=mftcQw1UMZM"><img src="https://img.shields.io/badge/%EC%8B%9C%EC%97%B0%20%EC%98%81%EC%83%81-YouTube-FF0000?logo=youtube&logoColor=white" alt="시연 영상" /></a>
+  <a href="https://211-233-223-99.sslip.io"><img src="https://img.shields.io/badge/%EB%9D%BC%EC%9D%B4%EB%B8%8C%20%EB%8D%B0%EB%AA%A8-211--233--223--99.sslip.io-03C75A?logo=googlechrome&logoColor=white" alt="라이브 데모" /></a>
+</p>
+
 [![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org)
 [![FastAPI](https://img.shields.io/badge/FastAPI-agenthan.serve-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![LangGraph](https://img.shields.io/badge/LangGraph-StateGraph-1C3C3C?logo=langchain&logoColor=white)](https://langchain-ai.github.io/langgraph/)
@@ -31,11 +37,26 @@
 
 ## Demo
 
+| 소개 영상 | 시연 영상 |
+|:---:|:---:|
+| <a href="https://www.youtube.com/watch?v=ZUrAI2gzJ4o"><img src="https://img.youtube.com/vi/ZUrAI2gzJ4o/maxresdefault.jpg" alt="Agent Han 소개 영상 (YouTube)" width="100%" /></a> | <a href="https://www.youtube.com/watch?v=mftcQw1UMZM"><img src="https://img.youtube.com/vi/mftcQw1UMZM/maxresdefault.jpg" alt="Agent Han 시연 영상 (YouTube)" width="100%" /></a> |
+
+썸네일을 누르면 YouTube에서 열립니다. 아래 영상은 README 안에서 바로 재생됩니다.
+
 https://github.com/user-attachments/assets/1b1374d8-1616-4dab-a3ed-b1e7552bf188
 
 시연 흐름: 메뉴판 업로드 → 사진 다듬기 → 통계·리뷰 알림 → 리뷰 답글 초안 → 리뷰 마스킹 → 쿠폰 발급 → 전화 주문
 
 영상이 재생되지 않으면 [`docs/assets/readme/demo.mp4`](docs/assets/readme/demo.mp4)를 내려받아 보세요(1080p, 약 2분).
+
+### 라이브 데모
+
+팀 NCP 서버에 배포한 화면을 바로 써 볼 수 있습니다.
+
+| 화면 | 주소 | 내용 |
+|---|---|---|
+| 사장님 비서 | <https://211-233-223-99.sslip.io> | 메뉴 등록, 리뷰, 통계, 쿠폰을 채팅으로 요청 |
+| 손님 전화 | <https://211-233-223-99.sslip.io/phone> | 브라우저로 가게에 전화를 걸어 AI에게 주문 (마이크 권한 필요) |
 
 > 화면·영상에 나오는 가게는 모두 `fixtures/`의 더미 데이터입니다. 실제 가게 데이터는 레포에 올리지 않습니다.
 
