@@ -1532,7 +1532,7 @@ describe("비서 제안: 이런 루틴도 켜 보세요 (ADR-0011)", () => {
     const { page } = await openPage();
     const section = await page.findByRole("region", { name: "루틴 제안" });
     expect(within(section).getByText("이런 루틴도 켜 보세요")).toBeInTheDocument();
-    expect(within(section).getByText(/평균 10.0%였던 예약·주문 전환이 이번 주 6.7%/)).toBeInTheDocument();
+    expect(within(section).getByText(/평균 10.0%였던 예약·주문 전환이 지난주 6.7%/)).toBeInTheDocument();
     expect(within(section).getByRole("button", { name: "알려 받기" })).toBeInTheDocument();
     const firstOneOff = page.getByText("대표키워드 설정");
     expect(section.compareDocumentPosition(firstOneOff) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -1568,7 +1568,7 @@ describe("비서 제안: 이런 루틴도 켜 보세요 (ADR-0011)", () => {
     const card = section.getByText(/평균 10.0%였던/).closest("article") as HTMLElement;
     await user.click(within(card).getByRole("button", { name: "나중에" }));
     expect(section.queryByText(/평균 10.0%였던/)).not.toBeInTheDocument();
-    expect(section.getByText(/‘메도빅’이 이번 주 158번/)).toBeInTheDocument();
+    expect(section.getByText(/‘메도빅’이 지난주 158번/)).toBeInTheDocument();
   });
 
   test("저장이 실패하면 카드는 그대로 두고 이유를 보인다", async () => {
