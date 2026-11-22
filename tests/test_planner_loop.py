@@ -910,6 +910,7 @@ def test_hybrid_single_read_uses_legacy_sentence(tmp_path):
         {"role": "assistant", "content": text},
     )
     app = assistant(tmp_path, hcx)
+    app.today = date(2026, 11, 9)  # 입금일(11/13) 전이라 "예정"이다. 실제 날짜에 흔들리지 않게 고정.
     reply = app.ask("이번 주 정산 얼마예요?")
     assert text in reply and "=" not in reply
     assert len(hcx.requests) == 2
@@ -2639,6 +2640,7 @@ def test_b5d_review_text_and_original_survive_all_five_read_steps(tmp_path, monk
     )
     app = assistant(tmp_path, hcx)
     app._review_factory = FakeBackend().review_session
+    app.today = date(2026, 11, 9)  # 입금일(11/13) 전이라 "입금 예정일". 실제 날짜에 흔들리지 않게 고정.
     reply = app.ask("리뷰, 정산, 부재중 전화, 연습 POS 지원, 개인사업자 가입 서류를 보여 주세요")
     assert "리뷰를 한 건 조회했어요" in reply and "리뷰 원문" in reply
     assert "입금 예정일" in reply and "전화 기록" in reply and "서류" in reply
@@ -3459,3 +3461,19 @@ def test_98_plain_summary_words_stay_a_summary(tmp_path, monkeypatch, text):
     for scope, action in (("advice", "read"), ("advice", "draft"), ("store", "read")):
         plan = planner.Plan(scope, (planner.Step("review", "리뷰", review_action=action),), None)
         assert app.planner_loop.report_steps(plan) is plan
+
+
+def test_settlement_sentence_names_the_period_and_says_paid_once_the_date_has_passed():
+    from agenthan.agent.planner_loop import PlannerLoop
+
+    record = {"sales": 8920000, "fee": 267600, "payout": 8652400, "payout_date": "2026-11-05"}
+    result = {"ok": True, "action": "read", "period": "last_month", "record": record}
+    # 입금일이 기준일 이전: 이미 입금된 돈이고 기간 이름이 "지난달"이다.
+    paid = PlannerLoop.read_sentence("settlement", result, date(2026, 11, 9))
+    assert paid.startswith("지난달 정산은 8,652,400원이 2026-11-05에 입금됐어요")
+    assert "8,920,000" in paid and "267,600" in paid and "조회 기간" not in paid
+    # 입금일이 기준일 이후: 지금처럼 예정이다.
+    upcoming = PlannerLoop.read_sentence("settlement", result, date(2026, 11, 1))
+    assert upcoming == "지난달 정산 예정액은 8,652,400원이고 입금 예정일은 2026-11-05이에요."
+    # 기준일을 모르면 예정으로 둔다(기존 문장).
+    assert "예정액" in PlannerLoop.read_sentence("settlement", result)

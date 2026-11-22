@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 import { ApiError, type AssistantApi } from "../api";
-import type { Action, DraftRow, MenuEdit, OnboardingInput, Pending, Period, Place, ReplyOp, ReplyResult, ReportView, ReviewStats, ReviewStatsPeriod, ReviewsView, RoutinesChange, Suggestions, Turn, View } from "../types";
+import type { Action, DraftRow, MenuEdit, OnboardingInput, Pending, Period, Place, ReplyOp, ReplyResult, ReportView, ReviewStats, ReviewStatsPeriod, ReviewsView, RoutinesChange, Started, Suggestions, Turn, View } from "../types";
 
 export const SEED: Place = {
   menu: [
@@ -226,7 +226,7 @@ export function fakeApi(script: Script = [], view: View | Error = { place: SEED,
     return item;
   };
   const api = {
-    start: vi.fn(async () => ({ session_id: `s${++sessions}`, place: SEED, pending: [] })),
+    start: vi.fn(async (): Promise<Started> => ({ session_id: `s${++sessions}`, place: SEED, pending: [] })),
     act: vi.fn(async (_id: string, _action: Action) => next()),
     say: vi.fn(async (_id: string, _text: string) => next()),
     sendPhoto: vi.fn(async (_id: string, _image: File, _text: string) => next()),

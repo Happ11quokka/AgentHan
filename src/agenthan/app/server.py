@@ -270,6 +270,8 @@ class Session:
         settings = self.routine.settings()
         return {
             "place": place.snapshot(data, self._menu_photo_url),
+            # 비서가 쓰는 기준일. 화면 쿠폰 입력칸의 기본 기간이 사장님 기기가 아니라 이 날짜를 따른다.
+            "today": self.assistant.today.isoformat(),
             "pending": pending,
             # 화면이 온보딩을 띄울지 정한다(#94): 이름이나 업종이 비면 처음 쓰는 가게.
             "shop": {k: shop.get(k) or "" for k in ("name", "category")},

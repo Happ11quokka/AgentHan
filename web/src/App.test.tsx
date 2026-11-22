@@ -764,6 +764,23 @@ describe("쿠폰 입력 블록", () => {
     expect(chatArea().queryByRole("form", { name: "쿠폰 만들기" })).not.toBeInTheDocument();
   });
 
+  test("기본 기간은 서버가 알려 준 비서 기준일부터 14일이다", async () => {
+    const api = fakeApi();
+    api.start.mockResolvedValueOnce({ session_id: "s1", place: SEED, pending: [], today: "2026-11-09" });
+    const { form } = await openCoupon(api);
+    expect(form.getByLabelText("시작일")).toHaveValue("2026-11-09");
+    expect(form.getByLabelText("종료일")).toHaveValue("2026-11-23");
+  });
+
+  test("말로 쿠폰 승인 카드가 뜨면 열려 있던 빈 블록은 닫힌다", async () => {
+    const pending = { task_id: "t8", version: 1, feature: "coupon", after: SEED, changes: {} };
+    const { user, form } = await openCoupon(fakeApi([{ reply: "이 쿠폰을 만들까요?", place: SEED, pending: [pending] }]));
+    expect(form.getByLabelText("쿠폰 이름")).toBeInTheDocument();
+    await say(user, "첫 방문 10% 할인 쿠폰 만들어 줘");
+    await screen.findByText("이 쿠폰을 만들까요?");
+    expect(chatArea().queryByRole("form", { name: "쿠폰 만들기" })).not.toBeInTheDocument();
+  });
+
   test("비서 답의 값 없는 쿠폰 만들기 칩은 블록을 열고, 서버가 값을 거절하면 넣은 값 그대로 다시 연다", async () => {
     const api = fakeApi([
       { reply: "쿠폰을 만들어 볼까요?", place: SEED, pending: [], next_actions: [{ action_id: "coupon.create", label: "쿠폰 만들기", args: {} }] },

@@ -24,11 +24,11 @@ const AFTER_FILL_MS = [1_500, 4_000];
  */
 const emptyMenuStart = () => new URLSearchParams(window.location.search).get("menu") !== "full";
 
-/** 오늘부터 14일 동안. 날짜는 사장님 기기의 날짜(YYYY-MM-DD). */
+/** 비서 기준일(없으면 사장님 기기의 오늘)부터 14일 동안. 날짜는 YYYY-MM-DD. */
 const isoDay = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-function blankCoupon(): CouponInput {
-  const today = new Date();
+function blankCoupon(base?: string | null): CouponInput {
+  const today = base ? new Date(`${base}T00:00:00`) : new Date();
   const end = new Date(today);
   end.setDate(end.getDate() + 14);
   return { title: "", discount_type: "percent", discount_value: "", start_date: isoDay(today), end_date: isoDay(end), min_order: "" };
@@ -144,6 +144,7 @@ export function useConversation(api: AssistantApi, reportPollMs: number = REPORT
   const sentCoupon = useRef<CouponInput | null>(null); // 거절되면 블록을 다시 열 값
   const sentHours = useRef<{ label: string; initial: HoursInput; values: HoursInput } | null>(null);
   const sentBusiness = useRef<{ label: string; initial: BusinessInput; changes: Partial<BusinessInput> } | null>(null);
+  const serverToday = useRef<string | null>(null); // 서버(비서)의 기준일. 쿠폰 블록 기본 기간에 쓴다
   const inFlight = useRef(false); // 렌더 전에 들어온 두 번째 클릭도 막는다
   const latest = useRef({ place, pending, messages, reviewReport });
   latest.current = { place, pending, messages, reviewReport };
@@ -207,6 +208,7 @@ export function useConversation(api: AssistantApi, reportPollMs: number = REPORT
     setLog(saved.log);
     setPlace(view.place);
     setShop(view.shop ?? null);
+    serverToday.current = view.today ?? null;
     setPending(view.pending);
     setCouponForm(null);
     setReviewRows([]);
@@ -266,7 +268,10 @@ export function useConversation(api: AssistantApi, reportPollMs: number = REPORT
     if (turn.routines) setRoutines(turn.routines);
     setPlace(turn.place);
     if (turn.shop) setShop(turn.shop);
+    if (turn.today) serverToday.current = turn.today;
     setPending(turn.pending);
+    // 말로 쿠폰 승인 카드가 떴으면 열려 있던 빈 쿠폰 블록은 닫는다(카드가 대신한다).
+    if (turn.pending.some((p) => p.feature === "coupon" && !before.pending.some((b) => b.task_id === p.task_id))) setCouponForm(null);
   }, []);
 
   const perform = useCallback(
@@ -474,7 +479,7 @@ export function useConversation(api: AssistantApi, reportPollMs: number = REPORT
       .catch(() => undefined);
   }, [api, sessionId, absorb]);
 
-  const openCoupon = useCallback((initial?: CouponInput) => setCouponForm(initial ?? blankCoupon()), []);
+  const openCoupon = useCallback((initial?: CouponInput) => setCouponForm(initial ?? blankCoupon(serverToday.current)), []);
   const closeCoupon = useCallback(() => setCouponForm(null), []);
 
   const act = useCallback(async (action: Action) => {
@@ -487,7 +492,7 @@ export function useConversation(api: AssistantApi, reportPollMs: number = REPORT
     }
     // 값 없이 온 쿠폰 만들기(왼쪽 버튼·다음 액션 칩)는 서버에 묻지 않고 입력 블록을 연다.
     if (action.action_id === COUPON_ACTION && Object.keys(action.args).length === 0) {
-      if (!inFlight.current) setCouponForm((open) => open ?? blankCoupon());
+      if (!inFlight.current) setCouponForm((open) => open ?? blankCoupon(serverToday.current));
       return;
     }
     // 값 없이 온 영업시간 수정(도구함·칩)은 지금 영업시간으로 채운 시간표를 연다.

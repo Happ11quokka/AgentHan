@@ -881,7 +881,9 @@ class OwnerAssistant:
         if saved and self.agent_mode == "planner" and all(r.get("action") == "read" for r in saved):
             # 계획 모드의 단일 조회는 실제 결과로 코드가 만든 한국어 문장을 쓴다(덤프 금지).
             # 문장 틀이 없는 기능은 아래 기존 경로 그대로다.
-            sentence = self.planner_loop.read_sentence(self.trace["feature"], saved[-1])
+            sentence = self.planner_loop.read_sentence(
+                self.trace["feature"], saved[-1], self.today
+            )
         if sentence:
             task = self.ledger.get(self._turn_task)
             if task and task.is_open and task.preview is None:

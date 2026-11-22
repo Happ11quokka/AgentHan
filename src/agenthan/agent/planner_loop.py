@@ -2870,18 +2870,30 @@ class PlannerLoop:
         return {"answer": self.a._end_turn("\n".join(lines) or self.ask_text([]))}
 
     @staticmethod
-    def read_sentence(feature, result) -> str | None:
+    def read_sentence(feature, result, today=None) -> str | None:
         """내부 관찰 표현을 노출하지 않고 실제 조회값을 한국어 문장으로 보여 준다.
 
         문장 틀이 없는 기능은 None이다(호출한 쪽이 기존 문장으로 처리한다)."""
         if feature == "settlement":
             record = result["record"]
-            period = {"this_week": "이번 주", "last_week": "지난주", "this_month": "이번 달"}.get(
-                result.get("period"), "조회 기간의"
-            )
+            period = {
+                "today": "오늘",
+                "yesterday": "어제",
+                "this_week": "이번 주",
+                "last_week": "지난주",
+                "this_month": "이번 달",
+                "last_month": "지난달",
+            }.get(result.get("period"), "조회 기간의")
+            paid_on = record["payout_date"]
+            # 입금일이 비서 기준일 이전이면 이미 들어온 돈이다("예정"이라고 하지 않는다).
+            if today is not None and paid_on <= today.isoformat():
+                return (
+                    f"{period} 정산은 {record['payout']:,}원이 {paid_on}에 입금됐어요. "
+                    f"(매출 {record['sales']:,}원, 수수료 {record['fee']:,}원)"
+                )
             return (
                 f"{period} 정산 예정액은 {record['payout']:,}원이고 "
-                f"입금 예정일은 {record['payout_date']}이에요."
+                f"입금 예정일은 {paid_on}이에요."
             )
         if feature == "smartcall":
             records = result.get("records", [])
@@ -2923,7 +2935,7 @@ class PlannerLoop:
                     lines.append(result["blocks"])
             else:
                 lines.append(
-                    self.read_sentence(feature, result)
+                    self.read_sentence(feature, result, self.a.today)
                     or f"{get_feature(feature)['name_ko']} 내용을 확인했어요."
                 )
         return "\n".join(lines)
