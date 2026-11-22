@@ -3933,6 +3933,80 @@ img.working {
   color: #fff;
 }
 
+/* 손님 질문 전표: 주문 전표와 같은 틀에 질문 글을 크게 */
+.ask-kind {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.ticket .ask-text {
+  margin-top: 6px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.ask-heard {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.ticket .ask-hint {
+  margin: 6px 0;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.ask-write {
+  margin-top: 10px;
+}
+
+.ask-write summary {
+  font-size: 13px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.ask textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.ask-write .ticket-later,
+.ask-write button {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.ask-write button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.tickets.asks {
+  margin-bottom: 16px;
+}
+
 .ticket .ticket-check {
   margin-top: 10px;
   font-size: 13px;
@@ -4192,11 +4266,13 @@ img.working {
   transform: rotate(45deg);
 }
 
+.nudge[data-kind="question"] .nudge-bubble,
 .nudge[data-kind="due"] .nudge-bubble,
 .nudge[data-kind="late"] .nudge-bubble {
   border-color: var(--amber);
 }
 
+.nudge[data-kind="question"] .nudge-bubble::before,
 .nudge[data-kind="due"] .nudge-bubble::before,
 .nudge[data-kind="late"] .nudge-bubble::before {
   border-color: var(--amber);
@@ -4292,6 +4368,7 @@ img.working {
   border-right: 1px solid var(--line-2);
 }
 
+.nudge[data-floating="true"][data-kind="question"] .nudge-bubble::before,
 .nudge[data-floating="true"][data-kind="due"] .nudge-bubble::before,
 .nudge[data-floating="true"][data-kind="late"] .nudge-bubble::before {
   border-color: var(--amber);
