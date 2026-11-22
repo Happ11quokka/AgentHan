@@ -34,6 +34,7 @@
 https://github.com/user-attachments/assets/1b1374d8-1616-4dab-a3ed-b1e7552bf188
 
 시연 흐름: 메뉴판 업로드 → 사진 다듬기 → 통계·리뷰 알림 → 리뷰 답글 초안 → 리뷰 마스킹 → 쿠폰 발급 → 전화 주문
+
 영상이 재생되지 않으면 [`docs/assets/readme/demo.mp4`](docs/assets/readme/demo.mp4)를 내려받아 보세요(1080p, 약 2분).
 
 > 화면·영상에 나오는 가게는 모두 `fixtures/`의 더미 데이터입니다. 실제 가게 데이터는 레포에 올리지 않습니다.
