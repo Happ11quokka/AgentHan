@@ -89,7 +89,7 @@ def test_real_report_and_seed_priorities_and_authoritative_keywords(shop):
     assert gaps["keywords"] == [
         {"name": "이태원 케이크", "views": 126},
         {"name": "러시아 디저트", "views": 94},
-        {"name": "꿀 케이크", "views": 52},
+        {"name": "러시아 꿀케이크", "views": 72},
     ]
     assert shop == before
 
@@ -99,7 +99,7 @@ def test_no_shop_uses_report_keywords_and_closing_hour():
     assert insights[1].evidence["closing_hour"] == 21
     gaps = insights[2].evidence
     assert gaps["representative_keywords"] == ["러시안 베이커리", "이태원 케이크", "러시아 디저트"]
-    assert [k["name"] for k in gaps["keywords"]] == ["메도빅", "꿀 케이크"]
+    assert [k["name"] for k in gaps["keywords"]] == ["메도빅", "러시아 꿀케이크"]
 
 
 def test_menu_names_and_keywords_ignore_spacing_and_case(facts, shop):

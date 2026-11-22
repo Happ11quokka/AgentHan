@@ -206,8 +206,10 @@ def test_suggestions_carry_routine_cards_apart_from_the_one_off_items(tmp_path):
 
 def test_a_term_that_is_already_a_menu_or_keyword_gets_no_search_routine(tmp_path):
     api = client(tmp_path)
-    session_id = start(api)  # 시드 가게는 메도빅이 메뉴 이름이다
-    assert routine_kinds(api, session_id) == ["conversion_watch"]
+    session_id = start(api)  # 시드 가게는 메도빅(가장 많은 검색어)이 메뉴 이름이다
+    body = api.get(f"/assistant/sessions/{session_id}/suggestions").json()
+    card = next(c for c in body["routines"] if c["kind"] == "keyword_watch")
+    assert "러시아 꿀케이크" in card["evidence"] and "메도빅" not in card["evidence"]
 
 
 def test_turning_a_new_routine_on_takes_its_card_away_and_off_brings_it_back(tmp_path):

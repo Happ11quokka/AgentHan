@@ -80,7 +80,7 @@ def _conversion(current: dict, previous: dict | None, history: list[dict]) -> di
             return {
                 "title": "전환율이 내려가는 걸 매주 월요일에 알려 드릴까요?",
                 "evidence": (
-                    f"최근 4주 평균 {_pct(usual)}였던 예약·주문 전환이 이번 주 {_pct(now)}로 "
+                    f"그 전 4주 평균 {_pct(usual)}였던 예약·주문 전환이 지난주 {_pct(now)}로 "
                     "평소보다 많이 낮아요. 한 번 손보고 끝이 아니라, "
                     "매주 평소와 비교해 짚어 드릴게요."
                 ),
@@ -96,7 +96,7 @@ def _conversion(current: dict, previous: dict | None, history: list[dict]) -> di
         return {
             "title": "전환율이 내려가는 걸 매주 월요일에 알려 드릴까요?",
             "evidence": (
-                f"지난주 {_pct(before)}였던 예약·주문 전환이 이번 주 {_pct(now)}로 내려갔어요. "
+                f"그 전 주 {_pct(before)}였던 예약·주문 전환이 지난주 {_pct(now)}로 내려갔어요. "
                 "한 번 손보고 끝이 아니라, 매주 짚어 드릴게요."
             ),
         }
@@ -144,16 +144,16 @@ def _keyword(current: dict, history: list[dict], known: set[str]) -> dict | None
     name, views, usual = best
     share = f"검색 유입의 {views / search * 100:.0f}%"
     if not enough:
-        evidence = f"‘{name}’{_subject(name)} 이번 주 {views:,}번 들어왔어요."
+        evidence = f"‘{name}’{_subject(name)} 지난주 {views:,}번 들어왔어요."
     elif not usual:
         evidence = (
-            f"지난 4주 상위 검색어에 없던 ‘{name}’{_subject(name)} 이번 주 {views:,}번({share}) "
+            f"그 전 4주 상위 검색어에 없던 ‘{name}’{_subject(name)} 지난주 {views:,}번({share}) "
             "들어왔어요."
         )
     else:
         evidence = (
             f"‘{name}’ 검색이 평소(한 주 {usual:,.0f}번)의 {_times(views / usual)}로 늘어 "
-            f"이번 주 {views:,}번({share}) 들어왔어요."
+            f"지난주 {views:,}번({share}) 들어왔어요."
         )
     return {
         "title": "새로 들어오는 검색어를 알려 드릴까요?",
