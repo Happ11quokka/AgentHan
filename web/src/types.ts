@@ -137,7 +137,17 @@ export type Suggestion = {
   ask: string | null;
   tab: "home" | "menu" | "reviews" | "stats" | null;
 };
-export type Suggestions = { end: string; items: Suggestion[] };
+/** [비서 제안] 맨 위 "이런 루틴도 켜 보세요" 카드 하나(ADR-0011): 이 가게 숫자를 근거로 권하는 새 루틴. */
+export type RoutineKind = "conversion_watch" | "keyword_watch";
+export type RoutineSuggestion = {
+  kind: RoutineKind;
+  source: string;
+  title: string;
+  evidence: string;
+  action: string;
+};
+/** routines: 예전 서버 응답에는 없다. */
+export type Suggestions = { end: string; items: Suggestion[]; routines?: RoutineSuggestion[] };
 
 export type ReportFrequency = "daily" | "weekly" | "biweekly" | "monthly";
 
@@ -146,6 +156,9 @@ export type ReportFrequency = "daily" | "weekly" | "biweekly" | "monthly";
 export type Routines = {
   drafts: boolean;
   alert?: boolean;
+  /** 비서 제안에서 켜는 새 루틴. 켜진 것만 루틴 설정에 한 줄로 붙는다. 예전 서버 응답에는 없다. */
+  conversion_watch?: boolean;
+  keyword_watch?: boolean;
   report: { enabled: boolean; frequency: ReportFrequency | null; weekday: string; time: string };
 };
 
@@ -154,6 +167,8 @@ export type RoutinesChange = {
   report?: Partial<{ enabled: boolean; frequency: ReportFrequency; weekday: string; time: string }>;
   drafts?: boolean;
   alert?: boolean;
+  conversion_watch?: boolean;
+  keyword_watch?: boolean;
 };
 
 /** review_report·messages·routines: 예전 서버 응답에는 없다. */

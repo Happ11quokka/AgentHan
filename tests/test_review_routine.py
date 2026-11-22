@@ -329,3 +329,24 @@ def test_routine_status_follows_screen_switches(tmp_path):
     assert "리뷰 정기 보고: 꺼짐" in reply
     assert "답글 초안 미리 쓰기: 켜짐" in reply
     assert "나쁜 리뷰 바로 알림: 꺼짐" in reply
+
+
+# ── 새 루틴 두 개(ADR-0011): 사이드카 스위치와 현황 답에 켜진 것만 붙는다 ──
+
+
+def test_new_routine_switches_are_saved_and_show_in_the_routine_status_only_when_on(tmp_path):
+    api = api_with(tmp_path, Clock(datetime(2026, 11, 7, 8, 0)))
+    sid = api.post("/assistant/sessions").json()["session_id"]
+    off = place(api, sid)["routines"]
+    assert off["conversion_watch"] is False and off["keyword_watch"] is False
+    assert "주간 전환율 점검" not in ask(api, sid, "루틴 뭐 돌아가?")["reply"]
+
+    on = routines(api, sid, conversion_watch=True).json()["routines"]
+    assert on["conversion_watch"] is True and on["keyword_watch"] is False
+    reply = ask(api, sid, "루틴 뭐 돌아가?")["reply"]
+    assert "주간 전환율 점검: 켜짐" in reply
+    assert "새 검색어 알림" not in reply
+    assert place(api, sid)["routines"]["conversion_watch"] is True  # 다시 읽어도 그대로
+
+    routines(api, sid, conversion_watch=False)
+    assert "주간 전환율 점검" not in ask(api, sid, "루틴 뭐 돌아가?")["reply"]

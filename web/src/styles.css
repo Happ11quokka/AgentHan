@@ -3305,6 +3305,70 @@ p {
   font-weight: 700;
 }
 
+/* 비서 제안 맨 위 "이런 루틴도 켜 보세요"(ADR-0011): 일회성 카드와 구분되는 연한 초록 구역 */
+.suggest-routines {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid #bfeccf;
+  border-radius: 20px;
+  background: #f3fcf6;
+}
+
+.suggest-routines-head h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.suggest-routines-head p {
+  margin: 3px 0 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.suggest-routine {
+  background: var(--surface);
+}
+
+.suggest-feature.suggest-routine-tag {
+  background: var(--green-soft);
+  color: var(--green-ink);
+}
+
+.suggest-routine-done {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.suggest-routine-done > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.suggest-routine-done strong {
+  font-size: 15px;
+}
+
+.suggest-routine-done span {
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.suggest-routine-done button {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
 /* 통계 탭: 방문·유입 | AI 리뷰 통계 */
 .sub-tabs {
   display: flex;

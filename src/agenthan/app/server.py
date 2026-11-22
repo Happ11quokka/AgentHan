@@ -36,6 +36,7 @@ from agenthan.illustration import (
     pick_illustration,
 )
 from agenthan.tools.dummy_store import DummyStore, DummyStoreError, has_saved_copy, watch
+from agenthan.tools.routine_playbook import CONVERSION_WATCH, KEYWORD_WATCH
 
 log = logging.getLogger(__name__)
 
@@ -135,6 +136,9 @@ class Routines(BaseModel):
     report: ReportRoutine | None = None
     drafts: bool | None = None
     alert: bool | None = None
+    # 비서 제안에서 켜는 새 루틴(ADR-0011): 주간 전환율 점검·새 검색어 알림
+    conversion_watch: bool | None = None
+    keyword_watch: bool | None = None
 
 
 class Session:
@@ -158,11 +162,13 @@ class Session:
         self._fill_again = False
         # 답글 초안 미리 쓰기(#33): 켜져 있으면 새 리뷰마다 초안을 백그라운드로 미리 쓴다
         self.drafts = drafts
+        # 비서 제안에서 켠 새 루틴(ADR-0011). 켠 것만 사이드카 루틴 설정에 한 줄로 붙는다.
+        self.watches = {CONVERSION_WATCH: False, KEYWORD_WATCH: False}
         assistant.clock = clock  # 리뷰 보고 미리보기의 '다음 보고' 시각도 같은 시계로
         # 리뷰 정기 보고(#98): 조회할 때마다 기한 지난 보고를 대화 메시지로 쌓는다
         self.routine = ReviewRoutine(assistant, clock)
         # 루틴 현황 조회("지금 돌아가는 루틴 알려 줘"): 계획기가 화면과 같은 값으로 답한다
-        assistant.routine_overview = lambda: self.routine.overview(self.drafts)
+        assistant.routine_overview = lambda: self.routine.overview(self.drafts, self.watches)
         self.lock = threading.Lock()  # OwnerAssistant keeps turn state; one turn at a time.
 
     def _photo_path(self, name: str) -> str:
@@ -284,6 +290,8 @@ class Session:
             # 사이드카 루틴 설정(#33): 화면 스위치·주기·시각 선택이 보여 줄 지금 값
             "routines": {
                 "drafts": self.drafts,
+                "conversion_watch": self.watches[CONVERSION_WATCH],
+                "keyword_watch": self.watches[KEYWORD_WATCH],
                 # 나쁜 리뷰 바로 알림: 리뷰가 들어오면 안 좋은 리뷰를 비서가 먼저 알린다
                 "alert": settings.get("alert", "negative") != "none",
                 "report": {k: settings.get(k) for k in ("enabled", "frequency", "weekday", "time")},
@@ -664,6 +672,10 @@ def create_app(
                     raise HTTPException(400, "보고 시각을 확인해 주세요.") from error
             if body.alert is not None:
                 session.routine.set_alert(body.alert)
+            if body.conversion_watch is not None:
+                session.watches[CONVERSION_WATCH] = body.conversion_watch
+            if body.keyword_watch is not None:
+                session.watches[KEYWORD_WATCH] = body.keyword_watch
             if body.drafts is not None:
                 if body.drafts and not session.drafts:
                     job = claim_drafts(session)
@@ -731,7 +743,8 @@ def create_app(
         """왼쪽 [비서 제안]: 지난주 통계와 리뷰로 고른 해 볼 일 카드."""
         session = get(session_id)
         with session.lock:
-            return screens.suggestions(session.assistant.store.read())
+            enabled = {k for k, on in session.watches.items() if on}
+            return screens.suggestions(session.assistant.store.read(), enabled)
 
     @app.get("/assistant/sessions/{session_id}/report")
     def show_report(session_id: str, period: Literal["week", "day"] = "week") -> dict:

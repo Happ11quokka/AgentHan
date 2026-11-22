@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
-import { DAYS, FREQUENCY_TEXT, REPORT_TEXT, reportScheduleText, ROUTINE_TEXT } from "../labels";
+import { DAYS, FREQUENCY_TEXT, REPORT_TEXT, reportScheduleText, ROUTINE_TEXT, WATCH_TEXT } from "../labels";
 import { Icon } from "./Icon";
-import type { ReviewReport, Routines, RoutinesChange } from "../types";
+import type { ReviewReport, RoutineKind, Routines, RoutinesChange } from "../types";
 
 type Props = {
   report: ReviewReport | null;
@@ -16,6 +16,7 @@ type Props = {
 };
 
 const TIME = /^\d{2}:\d{2}$/;
+const WATCHES: RoutineKind[] = ["conversion_watch", "keyword_watch"];
 
 function Switch({ label, on, onText, offText, disabled, onToggle }: { label: string; on: boolean; onText: string; offText: string; disabled: boolean; onToggle: () => void }) {
   return (
@@ -82,7 +83,8 @@ export function RoutineSettings({ report, routines, onChange, onRunReport, onEdi
   const enabled = Boolean(report?.enabled);
   const schedule = routines?.report;
   const needsWeekday = schedule?.frequency === "weekly" || schedule?.frequency === "biweekly";
-  const count = routines ? Number(enabled) + Number(routines.drafts) + Number(Boolean(routines.alert)) : null;
+  const watching = WATCHES.filter((kind) => routines?.[kind]);
+  const count = routines ? Number(enabled) + Number(routines.drafts) + Number(Boolean(routines.alert)) + watching.length : null;
   const runButton = (
     <button type="button" className="ghost small" disabled={running} onClick={() => void run()}>
       {running ? REPORT_TEXT.running : REPORT_TEXT.runNow}
@@ -168,6 +170,18 @@ export function RoutineSettings({ report, routines, onChange, onRunReport, onEdi
                 />
               </Routine>
             )}
+            {watching.map((kind) => (
+              <Routine key={kind} title={WATCH_TEXT[kind].name} hint={WATCH_TEXT[kind].hint} on>
+                <Switch
+                  label={WATCH_TEXT[kind].name}
+                  on
+                  onText={WATCH_TEXT[kind].on}
+                  offText={WATCH_TEXT[kind].off}
+                  disabled={saving}
+                  onToggle={() => void change({ [kind]: false })}
+                />
+              </Routine>
+            ))}
           </>
         )}
       </ul>

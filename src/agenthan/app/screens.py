@@ -6,6 +6,7 @@ softened by the review rules, stats are the local place report's numbers.
 
 import json
 from collections import Counter
+from collections.abc import Collection
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -14,6 +15,7 @@ from agenthan.agent.review.harsh import soften_quote
 from agenthan.agent.review.sentiment import RuleSentiment
 from agenthan.tools.place_report import METRICS, WEEKDAYS, load_report, report_facts
 from agenthan.tools.report_insights import build_insights, reply_insight
+from agenthan.tools.routine_playbook import routine_suggestions
 
 FULL_TEXT = 10_000  # soften_quote cuts quotes; the tab shows the whole review
 
@@ -266,12 +268,18 @@ def _card(insight) -> dict:
     }
 
 
-def suggestions(data: dict) -> dict:
-    """지난주 통계와 리뷰로 고른 해 볼 일(작은 priority부터). LLM 없이 규칙(report_insights)만."""
-    facts = report_facts(load_report(), period="week")
+def suggestions(data: dict, enabled_routines: Collection[str] = ()) -> dict:
+    """지난주 통계와 리뷰로 고른 해 볼 일(작은 priority부터)과, 가게 상황에 맞는 새 루틴 카드.
+    LLM 없이 규칙(report_insights·routine_playbook)만. 이미 켠 루틴은 루틴 카드에서 뺀다."""
+    report = load_report()
+    facts = report_facts(report, period="week")
     insights = build_insights(facts, data)
     reply = reply_insight(data)
     if reply is not None:
         insights.append(reply)
     insights.sort(key=lambda i: i.priority)
-    return {"end": facts.end, "items": [_card(i) for i in insights]}
+    return {
+        "end": facts.end,
+        "items": [_card(i) for i in insights],
+        "routines": routine_suggestions(report, data, enabled_routines),
+    }

@@ -211,6 +211,22 @@ export const SUGGESTIONS: Suggestions = {
       tab: "reviews",
     },
   ],
+  routines: [
+    {
+      kind: "conversion_watch",
+      source: "방문·유입 통계",
+      title: "전환율이 내려가는 걸 매주 월요일에 알려 드릴까요?",
+      evidence: "최근 4주 평균 10.0%였던 예약·주문 전환이 이번 주 6.7%로 평소보다 많이 낮아요.",
+      action: "점검 받아두기",
+    },
+    {
+      kind: "keyword_watch",
+      source: "검색어 통계",
+      title: "새로 들어오는 검색어를 알려 드릴까요?",
+      evidence: "지난 4주 상위 검색어에 없던 ‘메도빅’이 이번 주 158번(검색 유입의 28%) 들어왔어요.",
+      action: "알려 받기",
+    },
+  ],
 };
 
 type Script = Array<Turn | Error>;

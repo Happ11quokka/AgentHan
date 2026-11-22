@@ -97,4 +97,19 @@ describe("루틴 설정 (#33)", () => {
     expect(region().queryByRole("switch")).not.toBeInTheDocument();
     expect(region().getByText("정기 보고 꺼짐")).toBeInTheDocument();
   });
+
+  test("제안에서 켠 새 루틴은 켜진 것만 한 줄로 붙고, 끄면 저장을 요청한다", async () => {
+    const base = routines();
+    const { user, change, region, rerender, run } = setup(OFF, { ...base, conversion_watch: true });
+    expect(region().getByRole("switch", { name: "주간 전환율 점검" })).toHaveTextContent("점검 받아두기");
+    expect(region().queryByRole("switch", { name: "새 검색어 알림" })).not.toBeInTheDocument();
+    expect(region().getByRole("heading", { name: /루틴 설정/ })).toHaveTextContent("2"); // 답글 초안 + 전환율 점검
+    await user.click(region().getByRole("switch", { name: "주간 전환율 점검" }));
+    expect(change).toHaveBeenCalledWith({ conversion_watch: false });
+
+    rerender(<RoutineSettings report={OFF} routines={{ ...base, keyword_watch: true }} onChange={change} onRunReport={run} />);
+    expect(region().queryByRole("switch", { name: "주간 전환율 점검" })).not.toBeInTheDocument();
+    await user.click(region().getByRole("switch", { name: "새 검색어 알림" }));
+    expect(change).toHaveBeenLastCalledWith({ keyword_watch: false });
+  });
 });

@@ -10,7 +10,7 @@ import { Onboarding } from "./components/Onboarding";
 import type { HomeEdit } from "./components/ShopTab";
 import { Sidecar, type Tab } from "./components/Sidecar";
 import { REPLY_SERVER_ERROR, replyNoticeText, REVIEW_POSTED_TEXT } from "./labels";
-import type { OnboardingInput, Period, ReplyError, ReplyOp, ReplyResult, ReviewRow, ReviewStatsPeriod, RoutinesChange, Suggestion } from "./types";
+import type { OnboardingInput, Period, ReplyError, ReplyOp, ReplyResult, ReviewRow, ReviewStatsPeriod, RoutineKind, RoutinesChange, Suggestion } from "./types";
 import * as storage from "./storage";
 import { useConversation } from "./useConversation";
 import { useLoad } from "./useLoad";
@@ -235,6 +235,20 @@ export default function App({ api = httpApi, ordersApi = httpOrdersApi, reviewPo
     }
   };
   const dismissIdea = (item: Suggestion) => setDismissed({ id, kinds: [...hidden, item.kind] });
+  // 비서 제안 맨 위 루틴 카드(ADR-0011): 켜고 끄는 건 사이드카 스위치와 같은 저장이다.
+  const routineCards = (suggestions.data?.routines ?? []).filter((c) => !hidden.includes(c.kind));
+  const [routineSaving, setRoutineSaving] = useState(false);
+  const [routineError, setRoutineError] = useState<string | null>(null);
+  const toggleRoutine = async (kind: RoutineKind, on: boolean) => {
+    if (routineSaving) return;
+    setRoutineSaving(true);
+    setRoutineError(null);
+    try {
+      setRoutineError(await changeRoutines({ [kind]: on }));
+    } finally {
+      setRoutineSaving(false);
+    }
+  };
 
   // 처음 쓰는 사장님(#94): 가게 이름이나 업종이 빈 대화는 온보딩부터. 데모는 ?onboarding=1로 늘 띄운다.
   const [forceOnboarding, setForceOnboarding] = useState(() => new URLSearchParams(window.location.search).get("onboarding") === "1");
@@ -370,7 +384,21 @@ export default function App({ api = httpApi, ordersApi = httpOrdersApi, reviewPo
         onInputChange={setHasInput}
         hidden={page === "suggest"}
       />
-      {page === "suggest" && <SuggestionsPage loaded={suggestions} items={ideas} busy={chat.busy} onAct={actOnIdea} onDismiss={dismissIdea} />}
+      {page === "suggest" && (
+        <SuggestionsPage
+          loaded={suggestions}
+          items={ideas}
+          busy={chat.busy}
+          onAct={actOnIdea}
+          onDismiss={dismissIdea}
+          routineCards={routineCards}
+          routineOn={(kind) => Boolean(chat.routines?.[kind])}
+          routineSaving={routineSaving}
+          routineError={routineError}
+          onRoutine={(kind, on) => void toggleRoutine(kind, on)}
+          onRoutineLater={(card) => setDismissed({ id, kinds: [...hidden, card.kind] })}
+        />
+      )}
       <Sidecar
         tab={tab}
         onTab={setTab}

@@ -22,7 +22,9 @@ from agenthan.agent.review.report import (
     run_report,
     schedule_text,
 )
+from agenthan.tools.routine_playbook import CONVERSION_WATCH, KEYWORD_WATCH
 
+WATCH_NAMES = {CONVERSION_WATCH: "주간 전환율 점검", KEYWORD_WATCH: "새 검색어 알림"}
 DRAFT_CHIP = "리뷰 답글 초안"
 ALERT_CHIP = "답글 초안 받기"
 
@@ -171,8 +173,9 @@ class ReviewRoutine:
             "text": f"{when} 리뷰 요약 받는 중" if when else "정기 보고 꺼짐",
         }
 
-    def overview(self, drafts: bool) -> str:
-        """루틴 현황 조회 답: 화면 사이드카의 세 루틴이 지금 켜져 있는지 한 줄씩."""
+    def overview(self, drafts: bool, watches: dict[str, bool] | None = None) -> str:
+        """루틴 현황 조회 답: 화면 사이드카의 세 루틴이 지금 켜져 있는지 한 줄씩.
+        비서 제안에서 켠 새 루틴은 사이드카처럼 켜진 것만 뒤에 붙는다."""
         settings = self.settings()
         when = schedule_text(settings)
         alert = settings.get("alert", "negative") != "none"
@@ -186,6 +189,7 @@ class ReviewRoutine:
                 f"- 리뷰 정기 보고: {f'켜짐 ({when})' if when else '꺼짐'}",
                 f"- 답글 초안 미리 쓰기: {on(drafts)}",
                 f"- 나쁜 리뷰 바로 알림: {on(alert)}",
+                *(f"- {WATCH_NAMES[k]}: 켜짐" for k, v in (watches or {}).items() if v),
                 "바꾸려면 화면의 루틴 설정에서 켜고 끌 수 있어요.",
             ]
         )
