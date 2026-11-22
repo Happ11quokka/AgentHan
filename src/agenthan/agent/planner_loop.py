@@ -42,6 +42,13 @@ CLEAR_REPORT_WORD = re.compile(
 )
 # 답글 이야기면 '매일 리뷰 보고 답글 써 줘'처럼 '보고'가 보다라 보고 설정으로 강제하지 않는다
 REPLY_WORD = re.compile(r"답글|댓글|답장|reply|ответ", re.I)
+# 루틴 현황 조회: '루틴' 이야기 중 켜고 끄고 바꾸라는 말이 아닌 것 ('루틴 뭐 켜져 있어?'는 조회)
+ROUTINE_WORD = re.compile(r"루틴|routine", re.I)
+ROUTINE_CHANGE = re.compile(r"(켜|꺼|끄)\s?(줘|주세요|라)|바꿔|만들어|추가|설정해|등록", re.I)
+
+
+def routine_ask(text: str) -> bool:
+    return bool(ROUTINE_WORD.search(text)) and not ROUTINE_CHANGE.search(text)
 
 
 class Turn(TypedDict):
@@ -504,6 +511,8 @@ class PlannerLoop:
             return {"next": "approval"}
         if report_explainer.glossary_lookup(state["text"]):
             return {"next": "fast"}
+        if routine_ask(state["text"]) and getattr(self.a, "routine_overview", None):
+            return {"next": "fast"}
         # 값 질문에 대한 동의는 값도 승인도 아니다. 같은 모델 실행으로 되돌리지 않는다.
         asked_task = self.a.ledger.get(self.last_action.get("task_id"))
         if (
@@ -685,6 +694,9 @@ class PlannerLoop:
                 state["text"],
                 Route(None, "glossary", glossary=report_explainer.glossary_lookup(state["text"])),
             )
+        elif routine_ask(state["text"]) and getattr(self.a, "routine_overview", None):
+            self.a.trace["routine_status"] = True
+            answer = self.a._end_turn(self.a.routine_overview())
         else:
             answer = self.a.reply_to_approval(state["text"])
         return {"answer": answer}

@@ -294,3 +294,38 @@ def test_bad_review_alert_switch_off_keeps_quiet(tmp_path):
     assert place(api, sid)["messages"] == []
 
     assert routines(api, sid, alert=True).json()["routines"]["alert"] is True
+
+
+# ── 루틴 현황 조회: "지금 돌아가는 루틴 알려 줘"는 계획 없이 세 루틴의 지금 상태로 답한다 ──
+
+
+def ask(api, sid, text):
+    return api.post(f"/assistant/sessions/{sid}/messages", json={"text": text}).json()
+
+
+@pytest.mark.parametrize(
+    "text", ["지금 돌아가고 있는 루틴들 설명해 줘", "루틴 뭐 켜져 있어?", "내 루틴 현황 알려줘"]
+)
+def test_routine_status_question_lists_the_three_routines_now(tmp_path, text):
+    clock = Clock(datetime(2026, 11, 7, 8, 0))
+    api = api_with(tmp_path, clock)  # 계획기 응답이 없다: 계획을 부르면 실패한다
+    sid = api.post("/assistant/sessions").json()["session_id"]
+    routines(api, sid, report={"enabled": True, "frequency": "weekly", "weekday": "mon"})
+
+    body = ask(api, sid, text)
+    assert body["pending"] == []
+    reply = body["reply"]
+    assert "리뷰 정기 보고: 켜짐 (매주 월요일 09:00)" in reply
+    assert "답글 초안 미리 쓰기: 꺼짐" in reply
+    assert "나쁜 리뷰 바로 알림: 켜짐" in reply
+
+
+def test_routine_status_follows_screen_switches(tmp_path):
+    api = api_with(tmp_path, Clock(datetime(2026, 11, 7, 8, 0)))
+    sid = api.post("/assistant/sessions").json()["session_id"]
+    routines(api, sid, alert=False, drafts=True)
+
+    reply = ask(api, sid, "루틴 뭐 돌아가?")["reply"]
+    assert "리뷰 정기 보고: 꺼짐" in reply
+    assert "답글 초안 미리 쓰기: 켜짐" in reply
+    assert "나쁜 리뷰 바로 알림: 꺼짐" in reply
