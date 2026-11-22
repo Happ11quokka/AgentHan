@@ -20,7 +20,7 @@ type Props = {
 export function AgentNudge({ nudge, floating = false, onOpen, onClose }: Props) {
   return (
     <div className="nudge" data-floating={floating} data-kind={nudge.kind} role="status" aria-label="비서 알림">
-      {floating && <img className="nudge-face" src="/avatar/attention.png" alt="" />}
+      {floating && <img className="nudge-face" src="/avatar/awaiting.png" alt="" />}
       <div className="nudge-bubble" key={nudge.at}>
         <p>{nudge.text}</p>
         <div className="nudge-actions">

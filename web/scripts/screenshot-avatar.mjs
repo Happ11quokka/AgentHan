@@ -1,6 +1,6 @@
 // Node 22+와 Chrome만 사용한다. Vite 시작·종료와 임시 Chrome 프로필 정리를 포함한다.
 // node web/scripts/screenshot-avatar.mjs /workspace/agenthan-avatar/screenshots
-// 수동 확인: cd web && npm run dev -- --host 127.0.0.1 → /avatar-preview.html?state=thinking
+// 수동 확인: cd web && npm run dev -- --host 127.0.0.1 → /avatar-preview.html?state=working
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -12,7 +12,7 @@ import { createServer } from "vite";
 
 const webRoot = fileURLToPath(new URL("../", import.meta.url));
 const output = resolve(process.argv[2] ?? join(webRoot, "avatar-screenshots"));
-const states = ["idle", "listening", "thinking", "speaking", "attention"];
+const states = ["idle", "working", "awaiting"];
 const profile = await mkdtemp(join(webRoot, ".avatar-chrome-"));
 let server;
 let chrome;
@@ -97,6 +97,9 @@ try {
     })()`);
     const size = await evaluate("(() => { const r = document.querySelector('.agent-desk').getBoundingClientRect(); return [r.width, r.height]; })()");
     assert.deepEqual(size, [112, 112]);
+    const bubble = await evaluate("document.querySelector('.agent-bubble')?.textContent ?? null");
+    assert.equal(bubble, state === "working" ? "일하는 중" : null, `${state} 말풍선`);
+    if (state === "working") await delay(400); // 말풍선 등장 애니메이션이 끝난 뒤 찍는다
     const screenshot = await command("Page.captureScreenshot", { format: "png" });
     await writeFile(join(output, `${state}.png`), Buffer.from(screenshot.data, "base64"));
     console.log(`${state}: autoplay 확인, ${join(output, `${state}.png`)}`);
@@ -119,12 +122,12 @@ try {
     })()`);
   }
   mediaRequests.length = 0;
-  await command("Page.navigate", { url: `${url}?state=thinking` });
+  await command("Page.navigate", { url: `${url}?state=working` });
   await waitFor("document.querySelector('.agent-desk-poster')?.complete === true");
   assert.equal(await evaluate("document.querySelectorAll('video').length"), 0);
   assert.equal(mediaRequests.length, 0, "모션 줄이기로 시작하면 영상 요청도 없어야 한다");
   assert.deepEqual(errors, [], "브라우저 실행 오류");
-  console.log("reduced-motion: 다섯 poster, 실행 중 설정 전환, 새 페이지의 영상 요청 0건 확인");
+  console.log("reduced-motion: 세 poster, 실행 중 설정 전환, 새 페이지의 영상 요청 0건 확인");
 } finally {
   socket?.close();
   if (chrome && chrome.exitCode === null) {

@@ -41,43 +41,61 @@ describe("사이드카 영상 아바타", () => {
 
   test("실행 중 모션 설정을 바꿔도 재생 영상을 제거하고 현재 상태 poster로 바꾼다", () => {
     const changeMotion = motionPreference(false);
-    const { container, rerender } = render(<AgentAvatar state="speaking" />);
+    const { container, rerender } = render(<AgentAvatar state="working" />);
     changeMotion(true);
     expect(container.querySelector("video")).toBeNull();
-    expect(container.querySelector("img")).toHaveAttribute("src", "/avatar/speaking.png");
-    rerender(<AgentAvatar state="attention" />);
-    expect(container.querySelector("img")).toHaveAttribute("src", "/avatar/attention.png");
+    expect(container.querySelector("img")).toHaveAttribute("src", "/avatar/working.png");
+    rerender(<AgentAvatar state="awaiting" />);
+    expect(container.querySelector("img")).toHaveAttribute("src", "/avatar/awaiting.png");
     changeMotion(false);
     expect(container.querySelectorAll("video")).toHaveLength(1);
-    expect(container.querySelector("video")).toHaveAttribute("poster", "/avatar/attention.png");
+    expect(container.querySelector("video")).toHaveAttribute("poster", "/avatar/awaiting.png");
   });
 
   test("두 레이어를 교차 전환한 뒤 450ms 후 이전 재생 영상을 제거한다", () => {
     motionPreference(false);
     vi.useFakeTimers();
     const { container, rerender } = render(<AgentAvatar state="idle" />);
-    rerender(<AgentAvatar state="listening" />);
+    rerender(<AgentAvatar state="awaiting" />);
     expect(container.querySelectorAll("video")).toHaveLength(2);
     expect(container.querySelector('.agent-desk-layer[data-active="true"]')).toHaveAttribute("data-state", "idle");
     act(() => vi.advanceTimersByTime(40));
-    expect(container.querySelector('.agent-desk-layer[data-active="true"]')).toHaveAttribute("data-state", "listening");
+    expect(container.querySelector('.agent-desk-layer[data-active="true"]')).toHaveAttribute("data-state", "awaiting");
     act(() => vi.advanceTimersByTime(450));
     expect(container.querySelectorAll("video")).toHaveLength(1);
-    expect(container.querySelector("video")).toHaveAttribute("poster", "/avatar/listening.png");
+    expect(container.querySelector("video")).toHaveAttribute("poster", "/avatar/awaiting.png");
   });
 
   test("빠르게 상태가 겹쳐 바뀌어도 두 레이어를 넘지 않고 마지막 상태를 유지한다", () => {
     motionPreference(false);
     vi.useFakeTimers();
     const { container, rerender } = render(<AgentAvatar state="idle" />);
-    rerender(<AgentAvatar state="thinking" />);
+    rerender(<AgentAvatar state="working" />);
     act(() => vi.advanceTimersByTime(40));
-    rerender(<AgentAvatar state="speaking" />);
-    rerender(<AgentAvatar state="attention" />);
+    rerender(<AgentAvatar state="awaiting" />);
+    rerender(<AgentAvatar state="idle" />);
     expect(container.querySelectorAll("video")).toHaveLength(2);
     act(() => vi.advanceTimersByTime(40));
     act(() => vi.advanceTimersByTime(450));
     expect(container.querySelectorAll("video")).toHaveLength(1);
-    expect(container.querySelector("video")).toHaveAttribute("poster", "/avatar/attention.png");
+    expect(container.querySelector("video")).toHaveAttribute("poster", "/avatar/idle.png");
+  });
+
+  test.each(AVATAR_STATES)("%s: '일하는 중' 말풍선은 working에서만 보인다", (state) => {
+    motionPreference(false);
+    render(<AgentAvatar state={state} />);
+    const bubble = screen.queryByRole("status", { name: "일하는 중" });
+    if (state === "working") {
+      expect(bubble).toHaveTextContent("일하는 중");
+      expect(bubble!.querySelectorAll(".agent-bubble-dots i")).toHaveLength(3);
+    } else {
+      expect(bubble).toBeNull();
+    }
+  });
+
+  test("모션 줄이기에서도 working 말풍선 글은 남는다(점 움직임만 CSS로 멈춘다)", () => {
+    motionPreference(true);
+    render(<AgentAvatar state="working" />);
+    expect(screen.getByRole("status", { name: "일하는 중" })).toBeInTheDocument();
   });
 });

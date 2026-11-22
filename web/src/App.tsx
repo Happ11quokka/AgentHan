@@ -16,6 +16,7 @@ import { useConversation } from "./useConversation";
 import { useLoad } from "./useLoad";
 import type { Nudge } from "./orders/orderNudges";
 import { httpOrdersApi, type OrdersApi, useOrders } from "./orders/useOrders";
+import { agentAwaitsReply } from "./avatarState";
 
 /** 오른쪽 칸이 화면 밖으로 접히는 너비(`styles.css`의 1180px). 접혀 있으면 말풍선을 화면 구석에 띄운다. */
 const NARROW_SIDE = "(max-width: 1180px)";
@@ -109,7 +110,6 @@ export default function App({ api = httpApi, ordersApi = httpOrdersApi, reviewPo
   const [sideOpen, setSideOpen] = useState(false);
   const [sideW, setSideW] = useState(loadSideW);
   const [resizing, setResizing] = useState(false);
-  const [hasInput, setHasInput] = useState(false);
   const [naverImported, setNaverImported] = useState(storage.naverImported);
   const photoInput = useRef<HTMLInputElement>(null);
 
@@ -367,7 +367,6 @@ export default function App({ api = httpApi, ordersApi = httpOrdersApi, reviewPo
         onToggleSide={() => setSideOpen((o) => !o)}
         onShowReview={showReview}
         onShowOrders={openOrders}
-        onInputChange={setHasInput}
         hidden={page === "suggest"}
       />
       {page === "suggest" && <SuggestionsPage loaded={suggestions} items={ideas} busy={chat.busy} onAct={actOnIdea} onDismiss={dismissIdea} />}
@@ -379,7 +378,9 @@ export default function App({ api = httpApi, ordersApi = httpOrdersApi, reviewPo
         online={chat.online}
         busy={chat.busy}
         reviews={reviews}
-        hasInput={hasInput}
+        awaitingReply={
+          agentAwaitsReply(chat.messages) || Boolean(chat.couponForm || chat.businessForm || chat.hoursForm)
+        }
         report={report}
         period={period}
         onPeriod={setPeriod}

@@ -26,7 +26,8 @@ type Props = {
   pending: Pending[];
   online: boolean;
   busy: boolean;
-  hasInput: boolean;
+  /** 비서가 질문·선택지·입력 블록을 내놓고 사장님 답을 기다린다(App에서 대화로 계산). */
+  awaitingReply?: boolean;
   reviews: Loaded<ReviewsView>;
   report: Loaded<ReportView>;
   period: Period;
@@ -86,8 +87,9 @@ export function Sidecar(props: Props) {
       <section className="profile">
         <AgentAvatar state={avatarState({
           busy: props.busy,
-          hasInput: props.hasInput,
+          toolRunning: props.readingSince != null || Boolean(place?.menu.some((m) => m.filling?.length)),
           hasPendingApproval: (Boolean(place) && pending.length > 0) || Boolean(props.nudge),
+          awaitingReply: props.awaitingReply ?? false,
         })} />
         <div>
           <strong>사장님 비서</strong>

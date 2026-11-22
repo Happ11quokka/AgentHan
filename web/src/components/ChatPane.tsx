@@ -27,7 +27,6 @@ type Props = {
   onShowReview: (reviewId: string) => void;
   /** 전화 주문 알림의 [주문 보기]: 전화 주문 서랍을 연다. */
   onShowOrders?: () => void;
-  onInputChange: (hasInput: boolean) => void;
 };
 
 type BubbleProps = {
@@ -134,7 +133,7 @@ function bundledCards(chat: Conversation): Set<string> {
   return chip ? ids : new Set();
 }
 
-export function ChatPane({ chat, photoInput, sideOpen, onToggleNav, onToggleSide, onShowReview, onShowOrders, onInputChange, hidden = false }: Props) {
+export function ChatPane({ chat, photoInput, sideOpen, onToggleNav, onToggleSide, onShowReview, onShowOrders, hidden = false }: Props) {
   const end = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState(false);
   const [dropped, setDropped] = useState<File | null>(null);
@@ -296,7 +295,6 @@ export function ChatPane({ chat, photoInput, sideOpen, onToggleNav, onToggleSide
         dropped={dropped}
         onDroppedTaken={() => setDropped(null)}
         onSend={(text, image) => void chat.send(text, image)}
-        onInputChange={onInputChange}
       />
       {dragging && (
         <div className="drop-hint" aria-hidden>
