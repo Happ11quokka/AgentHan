@@ -25,7 +25,7 @@ export function AgentNudge({ nudge, floating = false, onOpen, onClose }: Props) 
         <p>{nudge.text}</p>
         <div className="nudge-actions">
           <button type="button" className="nudge-open" onClick={onOpen}>
-            주문 보기
+            {nudge.kind === "question" ? "질문 보기" : "주문 보기"}
           </button>
           <button type="button" className="nudge-close" aria-label="알림 닫기" onClick={onClose}>
             <Icon name="close" size={14} />

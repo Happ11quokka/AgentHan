@@ -4,12 +4,19 @@
 // - late: 확인하지 못한 채 마감이 지났다(서버가 자동 취소했거나 아직 대기로 남음). 주문마다 한 번.
 // 화면을 열었을 때 이미 있던 주문은 arrived·late로 알리지 않는다(첫 sync는 기억만 한다). due는 첫 sync에도 알린다.
 // 통화 중 확인(in_call)은 손님이 전화로 기다리는 몇십 초라 due를 따로 띄우지 않는다(arrived로 충분하다).
-import { type OrderCard, approvalClock, canAccept } from '../screens/owner/ownerState.ts'
+import {
+  type CallCard,
+  type KnowledgeCard,
+  type OrderCard,
+  type QuestionCard,
+  approvalClock,
+  canAccept,
+} from '../screens/owner/ownerState.ts'
 
 /** 마감이 이만큼 남으면 "곧 마감" 말풍선 */
 export const DUE_BEFORE_MS = 60_000
 
-export type NudgeKind = 'arrived' | 'due' | 'late'
+export type NudgeKind = 'arrived' | 'due' | 'late' | 'question'
 
 export interface Nudge {
   kind: NudgeKind
@@ -96,5 +103,51 @@ export class OrderNudges {
     if (dueNow.length) nudges.push({ kind: 'due', text: dueText(waiting.length, soonest), orderIds: dueNow.map((c) => c.id) })
     if (lateNow.length) nudges.push({ kind: 'late', text: lateText(lateNow), orderIds: lateNow.map((c) => c.id) })
     return nudges
+  }
+}
+
+/** 손님이 남긴 것: 통화 중 질문(손님이 전화로 기다림), 사장님 연결 요청, AI가 답하지 못한 질문 */
+function questionText(questions: QuestionCard[], calls: CallCard[], knowledge: KnowledgeCard[]): string {
+  const total = questions.length + calls.length + knowledge.length
+  const more = total > 1 ? ` 외 ${total - 1}건` : ''
+  if (questions.length) {
+    const [q] = questions
+    return `손님이 통화 중에 물어봐요. ${q.menu_name}: “${q.text}”${more}`
+  }
+  if (calls.length) {
+    const [c] = calls
+    const last = c.heard.at(-1)
+    return c.status === 'handoff'
+      ? `손님이 사장님 연결을 원해요.${last ? ` 마지막 말: “${last}”` : ''}${more}`
+      : `주문이 끝나지 않은 통화가 있어요.${more}`
+  }
+  const [k] = knowledge
+  return `AI가 답하지 못한 손님 질문이 있어요. ${k.menu_name}: “${k.text}”${more}`
+}
+
+/**
+ * 손님 질문 말풍선(2026-11-22): 통화 중 질문·사장님 연결 요청·미완료 통화·AI가 답 못 한 질문이 새로 오면
+ * 한 번 알린다. 화면을 열었을 때 이미 있던 것은 알리지 않는다(첫 sync는 기억만). 같은 "궁금해한 것"을
+ * 또 물으면(횟수가 늘면) 다시 알린다
+ */
+export class QuestionNudges {
+  private primed = false
+  private readonly seen = new Set<string>()
+
+  sync(questions: readonly QuestionCard[], calls: readonly CallCard[], knowledge: readonly KnowledgeCard[]): Nudge[] {
+    const first = !this.primed
+    this.primed = true
+    const fresh = <T>(items: readonly T[], key: (item: T) => string) =>
+      items.filter((item) => {
+        const k = key(item)
+        if (this.seen.has(k)) return false
+        this.seen.add(k)
+        return !first
+      })
+    const q = fresh(questions.filter((x) => x.status === 'open'), (x) => `q:${x.id}`)
+    const c = fresh(calls, (x) => `c:${x.id}`)
+    const k = fresh(knowledge.filter((x) => x.status === 'open'), (x) => `k:${x.id}#${x.count}`)
+    if (!q.length && !c.length && !k.length) return []
+    return [{ kind: 'question', text: questionText(q, c, k), orderIds: [...q.map((x) => x.call_id), ...c.map((x) => x.id)] }]
   }
 }

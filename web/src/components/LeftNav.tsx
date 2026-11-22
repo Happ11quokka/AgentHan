@@ -77,7 +77,7 @@ type Props = {
   onSuggest?: () => void;
   /**
    * 자주 쓰는 일 맨 위 [전화 주문]: 누르면 사이드바 옆에 전화 주문 서랍이 열린다(App이 그린다).
-   * orderCount: 확인 안 한 주문 수(빨간 배지, 0이면 숨김). ordersOpen: 서랍이 열려 있다.
+   * orderCount: 확인 안 한 주문 + 답할 손님 질문 수(빨간 배지, 0이면 숨김). ordersOpen: 서랍이 열려 있다.
    */
   onOrders?: () => void;
   orderCount?: number;
@@ -144,7 +144,7 @@ export function LeftNav({ recent, current, busy, onNew, onOpen, onQuick, badges 
               <button
                 type="button"
                 className="quick-orders"
-                aria-label={orderCount ? `전화 주문 (확인 안 한 주문 ${orderCount}건)` : "전화 주문"}
+                aria-label={orderCount ? `전화 주문 (확인할 것 ${orderCount}건)` : "전화 주문"}
                 aria-describedby={collapsed ? undefined : "quick-orders"}
                 aria-expanded={ordersOpen}
                 aria-controls="orders-panel"

@@ -3,7 +3,7 @@ import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
 import App from "../App";
-import type { OrderCard, OrderCardLine, OwnerAction } from "../screens/owner/ownerState";
+import type { CallCard, KnowledgeCard, OrderCard, OrderCardLine, OwnerAction, QuestionCard } from "../screens/owner/ownerState";
 import { fakeApi } from "../test/fakeApi";
 import type { OrdersApi } from "./useOrders";
 
@@ -43,11 +43,16 @@ function fakeOrders() {
     accept: vi.fn(async () => true),
     reject: vi.fn(async () => true),
     undoSoldOut: vi.fn(async () => true),
+    answer: vi.fn(async () => true),
+    see: vi.fn(async () => true),
+    dismiss: vi.fn(async () => true),
+    saveKnowledge: vi.fn(async () => true),
   };
   const snapshot = (orders: OrderCard[]) =>
     act(() => dispatch({ type: "snapshot", data: { orders, calls: [] }, receivedAt: Date.now() }));
   const update = (order: OrderCard) => act(() => dispatch({ type: "order.update", data: order }));
-  return { api, snapshot, update };
+  const send = (action: OwnerAction) => act(() => dispatch(action));
+  return { api, snapshot, update, send };
 }
 
 async function open(withKey = true) {
@@ -66,7 +71,7 @@ describe("전화 주문 서랍", () => {
     const first = screen.getAllByRole("list")[0].querySelector("li");
     expect(first).toHaveTextContent("전화 주문");
     await orders.snapshot([card(), card({ id: "call-2" }), card({ id: "call-3", status: "accepted" })]);
-    expect(screen.getByRole("button", { name: "전화 주문 (확인 안 한 주문 2건)" })).toHaveTextContent("2");
+    expect(screen.getByRole("button", { name: "전화 주문 (확인할 것 2건)" })).toHaveTextContent("2");
   });
 
   test("누르면 페이지를 바꾸지 않고 도구함처럼 옆에 열리고, 대기·확인 건수와 전표를 보인다", async () => {
@@ -170,5 +175,72 @@ describe("비서 말풍선", () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+});
+
+function question(over: Partial<QuestionCard> = {}): QuestionCard {
+  const now = Date.now();
+  return {
+    id: "q-1", call_id: "call-9", number: 1, menu_id: "m1", menu_name: "메도빅", menu_name_owner: "메도빅",
+    text: "견과류 들어가요?", text_owner: "", yes_no: true,
+    sent_at: new Date(now).toISOString(), deadline_at: new Date(now + 20_000).toISOString(),
+    status: "open", answer: "", ...over,
+  };
+}
+
+function handoff(): CallCard {
+  return {
+    id: "call-7", status: "handoff", started_at: new Date().toISOString(), started_label: "09:11", reason: "",
+    lines: [line("메도빅", 1)], total: 7500, total_label: "7,500₩",
+    heard: ["대문화 다 뺐구나", "사장님 바꿔 주세요"], heard_owner: ["", ""],
+  };
+}
+
+function knowledge(): KnowledgeCard {
+  const at = new Date().toISOString();
+  return {
+    id: "k1", menu_id: "m3", menu_name: "머랭롤", menu_name_owner: "머랭롤", kind: "taste", subject: "",
+    call_id: "call-5", text: "머랭롤 많이 달아요?", text_owner: "", count: 2, asked_at: at, last_asked_at: at,
+    status: "open",
+  } as KnowledgeCard;
+}
+
+describe("손님 질문 (비서 화면)", () => {
+  test("통화 중 질문이 오면 말풍선이 뜨고, 서랍에서 바로 답한다", async () => {
+    const { user, orders } = await open();
+    orders.snapshot([]);
+    orders.send({ type: "owner.question", data: question() });
+    const nudge = await screen.findByRole("status", { name: "비서 알림" });
+    expect(nudge).toHaveTextContent("손님이 통화 중에 물어봐요. 메도빅: “견과류 들어가요?”");
+    expect(screen.getByRole("button", { name: "전화 주문 (확인할 것 1건)" })).toBeInTheDocument();
+    await user.click(within(nudge).getByRole("button", { name: "질문 보기" }));
+    const ask = screen.getByRole("article", { name: "손님 질문: 메도빅" });
+    expect(ask).toHaveTextContent("손님이 전화로 기다리는 중");
+    await user.click(within(ask).getByRole("button", { name: "안 들어가요" }));
+    expect(orders.api.see).toHaveBeenCalledWith(KEY, "q-1");
+    expect(orders.api.answer).toHaveBeenCalledWith(KEY, "q-1", "no", "");
+  });
+
+  test("사장님 연결 요청은 손님 마지막 말과 담던 메뉴를 보이고 [확인했어요]로 닫는다", async () => {
+    const { user, orders } = await open();
+    orders.snapshot([]);
+    orders.send({ type: "call.update", data: handoff() });
+    await user.click(await screen.findByRole("button", { name: /전화 주문/ }));
+    const card = screen.getByRole("article", { name: "사장님 연결 요청" });
+    expect(card).toHaveTextContent("“사장님 바꿔 주세요”");
+    expect(card).toHaveTextContent("담던 메뉴: 메도빅 1");
+    await user.click(within(card).getByRole("button", { name: "확인했어요" }));
+    expect(orders.api.dismiss).toHaveBeenCalledWith(KEY, "call-7");
+  });
+
+  test("AI가 답하지 못한 질문은 답을 적어 저장한다(다음 손님부터 AI가 전한다)", async () => {
+    const { user, orders } = await open();
+    orders.snapshot([]);
+    orders.send({ type: "knowledge.update", data: knowledge() });
+    await user.click(await screen.findByRole("button", { name: /전화 주문/ }));
+    const card = screen.getByRole("article", { name: "AI가 답하지 못한 질문: 머랭롤" });
+    await user.type(within(card).getByRole("textbox", { name: "이 질문의 답" }), "많이 달지 않아요");
+    await user.click(within(card).getByRole("button", { name: "저장" }));
+    expect(orders.api.saveKnowledge).toHaveBeenCalledWith(KEY, "k1", "많이 달지 않아요", "많이 달지 않아요");
   });
 });

@@ -355,7 +355,7 @@ export default function App({ api = httpApi, ordersApi = httpOrdersApi, reviewPo
           if (ordersOpen) closeOrders();
           else openOrders();
         }}
-        orderCount={orders.waiting.length}
+        orderCount={orders.waiting.length + orders.questionCount}
         ordersOpen={ordersOpen}
       />
       {ordersOpen && <OrderDrawer orders={orders} onClose={closeOrders} />}
