@@ -1,0 +1,151 @@
+<mxfile host="localhost">
+  <diagram id="p1" name="Page-1">
+    <mxGraphModel dx="1093" dy="1571" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;fontFamily=Pretendard;fontSize=20;fontColor=#14171C;align=left;verticalAlign=middle;fontStyle=1;whiteSpace=wrap;spacing=0;html=1;" value="HyperCLOVA X 모델을 이렇게 나눠 쓴 근거" vertex="1">
+          <mxGeometry height="32" width="560" x="24" y="14" as="geometry" />
+        </mxCell>
+        <mxCell id="sub" parent="1" style="text;fontFamily=Pretendard;fontSize=11;fontColor=#4B5563;align=left;verticalAlign=middle;fontStyle=0;whiteSpace=wrap;spacing=0;html=1;" value="모델은 뜻만 읽고 진행은 코드가 맡는다 · 바꿀 때마다 S1 시나리오 92개로 다시 잰다" vertex="1">
+          <mxGeometry height="28" width="630" x="470" y="17" as="geometry" />
+        </mxCell>
+        <mxCell id="h0" parent="1" style="text;fontFamily=Pretendard;fontSize=13;fontColor=#00873C;align=left;verticalAlign=middle;fontStyle=1;whiteSpace=wrap;spacing=0;html=1;" value="모델" vertex="1">
+          <mxGeometry height="24" width="236" x="24" y="58" as="geometry" />
+        </mxCell>
+        <mxCell id="h1" parent="1" style="text;fontFamily=Pretendard;fontSize=13;fontColor=#00873C;align=left;verticalAlign=middle;fontStyle=1;whiteSpace=wrap;spacing=0;html=1;" value="맡은 일" vertex="1">
+          <mxGeometry height="24" width="372" x="284" y="58" as="geometry" />
+        </mxCell>
+        <mxCell id="h2" parent="1" style="text;fontFamily=Pretendard;fontSize=13;fontColor=#00873C;align=left;verticalAlign=middle;fontStyle=1;whiteSpace=wrap;spacing=0;html=1;" value="이렇게 정한 근거" vertex="1">
+          <mxGeometry height="24" width="426" x="680" y="58" as="geometry" />
+        </mxCell>
+        <mxCell id="m0" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#03C75A;strokeColor=#00873C;strokeWidth=1;fontFamily=Pretendard;fontSize=12;fontColor=#ffffff;align=left;spacingLeft=58;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;font style=&quot;font-size:14px&quot;&gt;&lt;b&gt;HCX-DASH-002&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#4B5563&quot;&gt;가볍고 빠름&lt;/font&gt;" vertex="1">
+          <mxGeometry height="84" width="236" x="24" y="88" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_i" parent="1" style="shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiMwMDg3M0MiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxMSkgc2NhbGUoMS4wODMzKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTQgMTRhMSAxIDAgMCAxLS43OC0xLjYzbDkuOS0xMC4yYS41LjUgMCAwIDEgLjg2LjQ2bC0xLjkyIDYuMDJBMSAxIDAgMCAwIDEzIDEwaDdhMSAxIDAgMCAxIC43OCAxLjYzbC05LjkgMTAuMmEuNS41IDAgMCAxLS44Ni0uNDZsMS45Mi02LjAyQTEgMSAwIDAgMCAxMSAxNHoiIC8+PC9nPjwvc3ZnPg==;html=1;" value="" vertex="1">
+          <mxGeometry height="40" width="40" x="34" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="j0" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#E9F8EF;strokeColor=#03C75A;strokeWidth=2;fontFamily=Pretendard;fontSize=12;fontColor=#14171C;align=left;spacingLeft=12;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;b&gt;기능 하나 고르기&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#4B5563&quot;&gt;후보 5개 중 select_feature 강제 호출.&lt;br&gt;리뷰 에이전트의 도구 호출&lt;/font&gt;" vertex="1">
+          <mxGeometry height="84" width="372" x="284" y="88" as="geometry" />
+        </mxCell>
+        <mxCell id="w0" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#ffffff;strokeColor=#D8E0DB;strokeWidth=1;fontFamily=Pretendard;fontSize=11;fontColor=#14171C;align=left;spacingLeft=12;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;font style=&quot;font-size:11px&quot; color=&quot;#14171C&quot;&gt;턴마다 가장 먼저 도는 호출이라 지연·토큰이 작아야 한다.&lt;br&gt;후보를 키워드 30 + 임베딩 70으로 5개까지 줄여 주면&lt;br&gt;고르기만 하면 된다. 첫 기능 정확도 90.7% (S1)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="84" width="426" x="680" y="88" as="geometry" />
+        </mxCell>
+        <mxCell id="a0" edge="1" parent="1" source="m0" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=12;strokeColor=#03C75A;strokeWidth=2;endArrow=block;endFill=1;endSize=5;fontFamily=Pretendard;fontSize=10;fontColor=#4B5563;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=8;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;html=1;" target="j0" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="b0" edge="1" parent="1" source="j0" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=12;strokeColor=#9AA5A0;strokeWidth=1.5;endArrow=none;endFill=1;endSize=5;fontFamily=Pretendard;fontSize=10;fontColor=#4B5563;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=8;dashed=1;dashPattern=5 4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;html=1;" target="w0" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m1" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#03C75A;strokeColor=#00873C;strokeWidth=1;fontFamily=Pretendard;fontSize=12;fontColor=#ffffff;align=left;spacingLeft=58;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;font style=&quot;font-size:14px&quot;&gt;&lt;b&gt;HCX-007&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#4B5563&quot;&gt;추론은 끔&lt;/font&gt;" vertex="1">
+          <mxGeometry height="84" width="236" x="24" y="182" as="geometry" />
+        </mxCell>
+        <mxCell id="m1_i" parent="1" style="shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiMwMDg3M0MiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxMSkgc2NhbGUoMS4wODMzKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDVhMyAzIDAgMSAwLTUuOTk3LjEyNSA0IDQgMCAwIDAtMi41MjYgNS43NyA0IDQgMCAwIDAgLjU1NiA2LjU4OEE0IDQgMCAxIDAgMTIgMThaIiAvPiA8cGF0aCBkPSJNOSAxM2E0LjUgNC41IDAgMCAwIDMtNCIgLz4gPHBhdGggZD0iTTYuMDAzIDUuMTI1QTMgMyAwIDAgMCA2LjQwMSA2LjUiIC8+IDxwYXRoIGQ9Ik0zLjQ3NyAxMC44OTZhNCA0IDAgMCAxIC41ODUtLjM5NiIgLz4gPHBhdGggZD0iTTYgMThhNCA0IDAgMCAxLTEuOTY3LS41MTYiIC8+IDxwYXRoIGQ9Ik0xMiAxM2g0IiAvPiA8cGF0aCBkPSJNMTIgMThoNmEyIDIgMCAwIDEgMiAydjEiIC8+IDxwYXRoIGQ9Ik0xMiA4aDgiIC8+IDxwYXRoIGQ9Ik0xNiA4VjVhMiAyIDAgMCAxIDItMiIgLz4gPGNpcmNsZSBjeD0iMTYiIGN5PSIxMyIgcj0iLjUiIC8+IDxjaXJjbGUgY3g9IjE4IiBjeT0iMyIgcj0iLjUiIC8+IDxjaXJjbGUgY3g9IjIwIiBjeT0iMjEiIHI9Ii41IiAvPiA8Y2lyY2xlIGN4PSIyMCIgY3k9IjgiIHI9Ii41IiAvPjwvZz48L3N2Zz4=;html=1;" value="" vertex="1">
+          <mxGeometry height="40" width="40" x="34" y="204" as="geometry" />
+        </mxCell>
+        <mxCell id="j1" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#E9F8EF;strokeColor=#03C75A;strokeWidth=2;fontFamily=Pretendard;fontSize=12;fontColor=#14171C;align=left;spacingLeft=12;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;b&gt;계획 · 단계 실행 · 의도 분류&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#4B5563&quot;&gt;{scope, steps, clarify} 구조화 출력,&lt;br&gt;기능 도구 호출, 리뷰 의도 JSON&lt;/font&gt;" vertex="1">
+          <mxGeometry height="84" width="372" x="284" y="182" as="geometry" />
+        </mxCell>
+        <mxCell id="w1" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#ffffff;strokeColor=#D8E0DB;strokeWidth=1;fontFamily=Pretendard;fontSize=11;fontColor=#14171C;align=left;spacingLeft=12;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;font style=&quot;font-size:11px&quot; color=&quot;#14171C&quot;&gt;구조화 출력(responseFormat)은 HCX-007만 된다(11/08 실측,&lt;br&gt;HCX-005는 400). 실행을 005에서 007로 바꿔도 S1이&lt;br&gt;99.6% → 100.0%로 차이 없어(PASS) 하나로 맞췄다&lt;/font&gt;" vertex="1">
+          <mxGeometry height="84" width="426" x="680" y="182" as="geometry" />
+        </mxCell>
+        <mxCell id="a1" edge="1" parent="1" source="m1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=12;strokeColor=#03C75A;strokeWidth=2;endArrow=block;endFill=1;endSize=5;fontFamily=Pretendard;fontSize=10;fontColor=#4B5563;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=8;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;html=1;" target="j1" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="b1" edge="1" parent="1" source="j1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=12;strokeColor=#9AA5A0;strokeWidth=1.5;endArrow=none;endFill=1;endSize=5;fontFamily=Pretendard;fontSize=10;fontColor=#4B5563;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=8;dashed=1;dashPattern=5 4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;html=1;" target="w1" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m2" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#03C75A;strokeColor=#00873C;strokeWidth=1;fontFamily=Pretendard;fontSize=12;fontColor=#ffffff;align=left;spacingLeft=58;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;font style=&quot;font-size:14px&quot;&gt;&lt;b&gt;HCX-005&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#4B5563&quot;&gt;이미지 입력&lt;/font&gt;" vertex="1">
+          <mxGeometry height="84" width="236" x="24" y="276" as="geometry" />
+        </mxCell>
+        <mxCell id="m2_i" parent="1" style="shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiMwMDg3M0MiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxMSkgc2NhbGUoMS4wODMzKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHJlY3Qgd2lkdGg9IjE4IiBoZWlnaHQ9IjE4IiB4PSIzIiB5PSIzIiByeD0iMiIgcnk9IjIiIC8+IDxjaXJjbGUgY3g9IjkiIGN5PSI5IiByPSIyIiAvPiA8cGF0aCBkPSJtMjEgMTUtMy4wODYtMy4wODZhMiAyIDAgMCAwLTIuODI4IDBMNiAyMSIgLz48L2c+PC9zdmc+;html=1;" value="" vertex="1">
+          <mxGeometry height="40" width="40" x="34" y="298" as="geometry" />
+        </mxCell>
+        <mxCell id="j2" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#E9F8EF;strokeColor=#03C75A;strokeWidth=2;fontFamily=Pretendard;fontSize=12;fontColor=#14171C;align=left;spacingLeft=12;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;b&gt;사진 읽기 · 글쓰기&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#4B5563&quot;&gt;메뉴판·음식 사진에서 이름·가격, 답글 초안,&lt;br&gt;통계 문장, 메뉴 설명, 전화 질문 답&lt;/font&gt;" vertex="1">
+          <mxGeometry height="84" width="372" x="284" y="276" as="geometry" />
+        </mxCell>
+        <mxCell id="w2" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#ffffff;strokeColor=#D8E0DB;strokeWidth=1;fontFamily=Pretendard;fontSize=11;fontColor=#14171C;align=left;spacingLeft=12;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;font style=&quot;font-size:11px&quot; color=&quot;#14171C&quot;&gt;사진을 받는 호출은 도구·구조화 출력과 한 요청에 같이&lt;br&gt;못 써서 따로 뗐다. 짧은 문맥이면 도구도 5/5 정확히&lt;br&gt;불렀다. 실패는 긴 문맥 쪽이 원인으로 보였다&lt;/font&gt;" vertex="1">
+          <mxGeometry height="84" width="426" x="680" y="276" as="geometry" />
+        </mxCell>
+        <mxCell id="a2" edge="1" parent="1" source="m2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=12;strokeColor=#03C75A;strokeWidth=2;endArrow=block;endFill=1;endSize=5;fontFamily=Pretendard;fontSize=10;fontColor=#4B5563;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=8;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;html=1;" target="j2" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="b2" edge="1" parent="1" source="j2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=12;strokeColor=#9AA5A0;strokeWidth=1.5;endArrow=none;endFill=1;endSize=5;fontFamily=Pretendard;fontSize=10;fontColor=#4B5563;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=8;dashed=1;dashPattern=5 4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;html=1;" target="w2" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m3" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#03C75A;strokeColor=#00873C;strokeWidth=1;fontFamily=Pretendard;fontSize=12;fontColor=#ffffff;align=left;spacingLeft=58;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;font style=&quot;font-size:14px&quot;&gt;&lt;b&gt;전화 튜닝 모델&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#4B5563&quot;&gt;CLOVA Studio 튜닝&lt;/font&gt;" vertex="1">
+          <mxGeometry height="84" width="236" x="24" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="m3_i" parent="1" style="shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiMwMDg3M0MiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxMSkgc2NhbGUoMS4wODMzKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTIyIDE2LjkydjNhMiAyIDAgMCAxLTIuMTggMiAxOS43OSAxOS43OSAwIDAgMS04LjYzLTMuMDcgMTkuNSAxOS41IDAgMCAxLTYtNiAxOS43OSAxOS43OSAwIDAgMS0zLjA3LTguNjdBMiAyIDAgMCAxIDQuMTEgMmgzYTIgMiAwIDAgMSAyIDEuNzIgMTIuODQgMTIuODQgMCAwIDAgLjcgMi44MSAyIDIgMCAwIDEtLjQ1IDIuMTFMOC4wOSA5LjkxYTE2IDE2IDAgMCAwIDYgNmwxLjI3LTEuMjdhMiAyIDAgMCAxIDIuMTEtLjQ1IDEyLjg0IDEyLjg0IDAgMCAwIDIuODEuN0EyIDIgMCAwIDEgMjIgMTYuOTJ6IiAvPiA8cGF0aCBkPSJNMTQuMDUgMmE5IDkgMCAwIDEgOCA3Ljk0IiAvPiA8cGF0aCBkPSJNMTQuMDUgNkE1IDUgMCAwIDEgMTggMTAiIC8+PC9nPjwvc3ZnPg==;html=1;" value="" vertex="1">
+          <mxGeometry height="40" width="40" x="34" y="392" as="geometry" />
+        </mxCell>
+        <mxCell id="j3" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#E9F8EF;strokeColor=#03C75A;strokeWidth=2;fontFamily=Pretendard;fontSize=12;fontColor=#14171C;align=left;spacingLeft=12;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;b&gt;주문 말 → 슬롯 해석&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#4B5563&quot;&gt;메뉴·수량·옵션·예/아니요만 뽑는다.&lt;br&gt;대사는 상태 머신 템플릿이 만든다&lt;/font&gt;" vertex="1">
+          <mxGeometry height="84" width="372" x="284" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="w3" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#ffffff;strokeColor=#D8E0DB;strokeWidth=1;fontFamily=Pretendard;fontSize=11;fontColor=#14171C;align=left;spacingLeft=12;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;font style=&quot;font-size:11px&quot; color=&quot;#14171C&quot;&gt;전화는 말 끝 → 첫 소리가 급해 지시문을 줄여야 했다(해석 0.5~0.75초).&lt;br&gt;학습 데이터는 가상 가게 × 손님 말 틀로 만들고 STT식 오타를 섞었다.&lt;br&gt;평가 가게는 학습에서 뺐다. 실패·한도 초과 턴은 규칙 NLU&lt;/font&gt;" vertex="1">
+          <mxGeometry height="84" width="426" x="680" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="a3" edge="1" parent="1" source="m3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=12;strokeColor=#03C75A;strokeWidth=2;endArrow=block;endFill=1;endSize=5;fontFamily=Pretendard;fontSize=10;fontColor=#4B5563;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=8;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;html=1;" target="j3" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="b3" edge="1" parent="1" source="j3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=12;strokeColor=#9AA5A0;strokeWidth=1.5;endArrow=none;endFill=1;endSize=5;fontFamily=Pretendard;fontSize=10;fontColor=#4B5563;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=8;dashed=1;dashPattern=5 4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;html=1;" target="w3" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m4" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#ffffff;strokeColor=#D8E0DB;strokeWidth=1;fontFamily=Pretendard;fontSize=12;fontColor=#14171C;align=left;spacingLeft=58;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;font style=&quot;font-size:14px&quot;&gt;&lt;b&gt;CLOVA 임베딩 v2&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#4B5563&quot;&gt;bge-m3 · 1024차원&lt;/font&gt;" vertex="1">
+          <mxGeometry height="84" width="236" x="24" y="464" as="geometry" />
+        </mxCell>
+        <mxCell id="m4_i" parent="1" style="shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiMwM0M3NUEiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxMSkgc2NhbGUoMS4wODMzKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PGNpcmNsZSBjeD0iMTEiIGN5PSIxMSIgcj0iOCIgLz4gPHBhdGggZD0ibTIxIDIxLTQuMy00LjMiIC8+PC9nPjwvc3ZnPg==;html=1;" value="" vertex="1">
+          <mxGeometry height="40" width="40" x="34" y="486" as="geometry" />
+        </mxCell>
+        <mxCell id="j4" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#E9F8EF;strokeColor=#03C75A;strokeWidth=2;fontFamily=Pretendard;fontSize=12;fontColor=#14171C;align=left;spacingLeft=12;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;b&gt;뜻으로 찾기&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#4B5563&quot;&gt;기능 후보, 가게 지식 벡터 검색,&lt;br&gt;메뉴 대표 그림 고르기&lt;/font&gt;" vertex="1">
+          <mxGeometry height="84" width="372" x="284" y="464" as="geometry" />
+        </mxCell>
+        <mxCell id="w4" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#ffffff;strokeColor=#D8E0DB;strokeWidth=1;fontFamily=Pretendard;fontSize=11;fontColor=#14171C;align=left;spacingLeft=12;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;font style=&quot;font-size:11px&quot; color=&quot;#14171C&quot;&gt;내용 해시로 캐시해 같은 글은 다시 부르지 않는다.&lt;br&gt;키가 없거나 실패하면 키워드·규칙만으로 돈다&lt;/font&gt;" vertex="1">
+          <mxGeometry height="84" width="426" x="680" y="464" as="geometry" />
+        </mxCell>
+        <mxCell id="a4" edge="1" parent="1" source="m4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=12;strokeColor=#03C75A;strokeWidth=2;endArrow=block;endFill=1;endSize=5;fontFamily=Pretendard;fontSize=10;fontColor=#4B5563;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=8;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;html=1;" target="j4" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="b4" edge="1" parent="1" source="j4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=12;strokeColor=#9AA5A0;strokeWidth=1.5;endArrow=none;endFill=1;endSize=5;fontFamily=Pretendard;fontSize=10;fontColor=#4B5563;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=8;dashed=1;dashPattern=5 4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;html=1;" target="w4" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="T" parent="1" style="rounded=1;arcSize=3;fillColor=#F6F9F7;strokeColor=#D8E0DB;strokeWidth=1;fontFamily=Pretendard;fontSize=13;fontColor=#00873C;align=left;verticalAlign=top;spacingLeft=44;spacingTop=8;whiteSpace=wrap;html=1;" value="&lt;b&gt;비서를 이렇게 튜닝했다&lt;/b&gt; · S1 목표 달성률 95.3% → 99.6% (552회, 안전 위반·값 지어내기 0)" vertex="1">
+          <mxGeometry height="138" width="1082" x="24" y="566" as="geometry" />
+        </mxCell>
+        <mxCell id="T_i" parent="1" style="shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiMwMDg3M0MiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxMSkgc2NhbGUoMS4wODMzKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0ibTE3IDIgNCA0LTQgNCIgLz4gPHBhdGggZD0iTTMgMTF2LTFhNCA0IDAgMCAxIDQtNGgxNCIgLz4gPHBhdGggZD0ibTcgMjItNC00IDQtNCIgLz4gPHBhdGggZD0iTTIxIDEzdjFhNCA0IDAgMCAxLTQgNEgzIiAvPjwvZz48L3N2Zz4=;html=1;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="36" y="574" as="geometry" />
+        </mxCell>
+        <mxCell id="t0" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#ffffff;strokeColor=#D8E0DB;strokeWidth=1;fontFamily=Pretendard;fontSize=11.5;fontColor=#14171C;align=left;spacingLeft=48;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;b&gt;문맥을 줄인다&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#4B5563&quot;&gt;고른 기능의 안내와&lt;br&gt;도구 하나만 붙인다&lt;/font&gt;" vertex="1">
+          <mxGeometry height="82" width="200" x="40" y="606" as="geometry" />
+        </mxCell>
+        <mxCell id="t0_i" parent="1" style="shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiMwM0M3NUEiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxMSkgc2NhbGUoMS4wODMzKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PGNpcmNsZSBjeD0iNiIgY3k9IjYiIHI9IjMiIC8+IDxwYXRoIGQ9Ik04LjEyIDguMTIgMTIgMTIiIC8+IDxwYXRoIGQ9Ik0yMCA0IDguMTIgMTUuODgiIC8+IDxjaXJjbGUgY3g9IjYiIGN5PSIxOCIgcj0iMyIgLz4gPHBhdGggZD0iTTE0LjggMTQuOCAyMCAyMCIgLz48L2c+PC9zdmc+;html=1;" value="" vertex="1">
+          <mxGeometry height="30" width="30" x="50" y="632" as="geometry" />
+        </mxCell>
+        <mxCell id="t1" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#ffffff;strokeColor=#D8E0DB;strokeWidth=1;fontFamily=Pretendard;fontSize=11.5;fontColor=#14171C;align=left;spacingLeft=48;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;b&gt;스키마를 좁힌다&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#4B5563&quot;&gt;모델이 틀릴 자리를 없앤다&lt;br&gt;(요일별 항목, 후보 id enum)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="82" width="200" x="252" y="606" as="geometry" />
+        </mxCell>
+        <mxCell id="t1_i" parent="1" style="shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiMwM0M3NUEiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxMSkgc2NhbGUoMS4wODMzKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTMgNmgxOCIgLz4gPHBhdGggZD0iTTcgMTJoMTAiIC8+IDxwYXRoIGQ9Ik0xMCAxOGg0IiAvPjwvZz48L3N2Zz4=;html=1;" value="" vertex="1">
+          <mxGeometry height="30" width="30" x="262" y="632" as="geometry" />
+        </mxCell>
+        <mxCell id="t2" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#ffffff;strokeColor=#D8E0DB;strokeWidth=1;fontFamily=Pretendard;fontSize=11.5;fontColor=#14171C;align=left;spacingLeft=48;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;b&gt;진행은 코드가&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#4B5563&quot;&gt;되묻기와 승인 문장은&lt;br&gt;코드가 만든다&lt;/font&gt;" vertex="1">
+          <mxGeometry height="82" width="200" x="464" y="606" as="geometry" />
+        </mxCell>
+        <mxCell id="t2_i" parent="1" style="shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiMwM0M3NUEiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxMSkgc2NhbGUoMS4wODMzKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHJlY3Qgd2lkdGg9IjgiIGhlaWdodD0iOCIgeD0iMyIgeT0iMyIgcng9IjIiIC8+IDxwYXRoIGQ9Ik03IDExdjRhMiAyIDAgMCAwIDIgMmg0IiAvPiA8cmVjdCB3aWR0aD0iOCIgaGVpZ2h0PSI4IiB4PSIxMyIgeT0iMTMiIHJ4PSIyIiAvPjwvZz48L3N2Zz4=;html=1;" value="" vertex="1">
+          <mxGeometry height="30" width="30" x="474" y="632" as="geometry" />
+        </mxCell>
+        <mxCell id="t3" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#ffffff;strokeColor=#D8E0DB;strokeWidth=1;fontFamily=Pretendard;fontSize=11.5;fontColor=#14171C;align=left;spacingLeft=48;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;b&gt;값은 말한 것만&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#4B5563&quot;&gt;사장님 말에 없는 값은&lt;br&gt;막고 되묻는다&lt;/font&gt;" vertex="1">
+          <mxGeometry height="82" width="200" x="676" y="606" as="geometry" />
+        </mxCell>
+        <mxCell id="t3_i" parent="1" style="shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiMwM0M3NUEiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxMSkgc2NhbGUoMS4wODMzKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTIwIDEzYzAgNS0zLjUgNy41LTcuNjYgOC45NWExIDEgMCAwIDEtLjY3LS4wMUM3LjUgMjAuNSA0IDE4IDQgMTNWNmExIDEgMCAwIDEgMS0xYzIgMCA0LjUtMS4yIDYuMjQtMi43MmExLjE3IDEuMTcgMCAwIDEgMS41MiAwQzE0LjUxIDMuODEgMTcgNSAxOSA1YTEgMSAwIDAgMSAxIDF6IiAvPiA8cGF0aCBkPSJtOSAxMiAyIDIgNC00IiAvPjwvZz48L3N2Zz4=;html=1;" value="" vertex="1">
+          <mxGeometry height="30" width="30" x="686" y="632" as="geometry" />
+        </mxCell>
+        <mxCell id="t4" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#ffffff;strokeColor=#D8E0DB;strokeWidth=1;fontFamily=Pretendard;fontSize=11.5;fontColor=#14171C;align=left;spacingLeft=48;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;b&gt;게이트로 확인&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#4B5563&quot;&gt;바꿀 때마다 S1 3회,&lt;br&gt;95% 구간으로 판정&lt;/font&gt;" vertex="1">
+          <mxGeometry height="82" width="200" x="888" y="606" as="geometry" />
+        </mxCell>
+        <mxCell id="t4_i" parent="1" style="shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiMwM0M3NUEiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxMSkgc2NhbGUoMS4wODMzKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHJlY3Qgd2lkdGg9IjgiIGhlaWdodD0iNCIgeD0iOCIgeT0iMiIgcng9IjEiIHJ5PSIxIiAvPiA8cGF0aCBkPSJNMTYgNGgyYTIgMiAwIDAgMSAyIDJ2MTRhMiAyIDAgMCAxLTIgMkg2YTIgMiAwIDAgMS0yLTJWNmEyIDIgMCAwIDEgMi0yaDIiIC8+IDxwYXRoIGQ9Im05IDE0IDIgMiA0LTQiIC8+PC9nPjwvc3ZnPg==;html=1;" value="" vertex="1">
+          <mxGeometry height="30" width="30" x="898" y="632" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

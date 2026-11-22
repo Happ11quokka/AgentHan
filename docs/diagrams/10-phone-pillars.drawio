@@ -1,0 +1,202 @@
+<mxfile host="localhost">
+  <diagram id="p1" name="Page-1">
+    <mxGraphModel dx="1093" dy="1571" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;fontFamily=Pretendard;fontSize=20;fontColor=#14171C;align=left;verticalAlign=middle;fontStyle=1;whiteSpace=wrap;spacing=0;html=1;" value="Part C · AI 전화 주문 구조" vertex="1">
+          <mxGeometry height="32" width="600" x="24" y="14" as="geometry" />
+        </mxCell>
+        <mxCell id="sub" parent="1" style="text;fontFamily=Pretendard;fontSize=11;fontColor=#4B5563;align=left;verticalAlign=middle;fontStyle=0;whiteSpace=wrap;spacing=0;html=1;" value="말 끝 → AI 첫 소리 1.6~2.2초 (11/21 서버 실측) · 모델은 NCP와 서버 안 ONNX만 쓴다" vertex="1">
+          <mxGeometry height="28" width="780" x="330" y="17" as="geometry" />
+        </mxCell>
+        <mxCell id="P0" parent="1" style="rounded=1;arcSize=4;fillColor=#F6F9F7;strokeColor=#D8E0DB;strokeWidth=1;fontFamily=Pretendard;fontSize=13;fontColor=#00873C;align=left;verticalAlign=top;spacingLeft=44;spacingTop=8;whiteSpace=wrap;html=1;" value="&lt;font style=&quot;font-size:14px&quot;&gt;&lt;b&gt;1. 실시간 음성 대화 및 턴 감지&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot; color=&quot;#4B5563&quot;&gt;(Turn Detection)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="494" width="352" x="24" y="58" as="geometry" />
+        </mxCell>
+        <mxCell id="P0_i" parent="1" style="shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiMwMDg3M0MiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxMSkgc2NhbGUoMS4wODMzKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTIgMTB2MyIgLz4gPHBhdGggZD0iTTYgNnYxMSIgLz4gPHBhdGggZD0iTTEwIDN2MTgiIC8+IDxwYXRoIGQ9Ik0xNCA4djciIC8+IDxwYXRoIGQ9Ik0xOCA1djEzIiAvPiA8cGF0aCBkPSJNMjIgMTB2MyIgLz48L2c+PC9zdmc+;html=1;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="36" y="66" as="geometry" />
+        </mxCell>
+        <mxCell id="P1" parent="1" style="rounded=1;arcSize=4;fillColor=#F6F9F7;strokeColor=#D8E0DB;strokeWidth=1;fontFamily=Pretendard;fontSize=13;fontColor=#00873C;align=left;verticalAlign=top;spacingLeft=44;spacingTop=8;whiteSpace=wrap;html=1;" value="&lt;font style=&quot;font-size:14px&quot;&gt;&lt;b&gt;2. 메뉴 인식 및 환각 방지&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot; color=&quot;#4B5563&quot;&gt;(RAG &amp; 규칙 제어)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="494" width="352" x="389" y="58" as="geometry" />
+        </mxCell>
+        <mxCell id="P1_i" parent="1" style="shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiMwMDg3M0MiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxMSkgc2NhbGUoMS4wODMzKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTIwIDEzYzAgNS0zLjUgNy41LTcuNjYgOC45NWExIDEgMCAwIDEtLjY3LS4wMUM3LjUgMjAuNSA0IDE4IDQgMTNWNmExIDEgMCAwIDEgMS0xYzIgMCA0LjUtMS4yIDYuMjQtMi43MmExLjE3IDEuMTcgMCAwIDEgMS41MiAwQzE0LjUxIDMuODEgMTcgNSAxOSA1YTEgMSAwIDAgMSAxIDF6IiAvPiA8cGF0aCBkPSJtOSAxMiAyIDIgNC00IiAvPjwvZz48L3N2Zz4=;html=1;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="401" y="66" as="geometry" />
+        </mxCell>
+        <mxCell id="P2" parent="1" style="rounded=1;arcSize=4;fillColor=#F6F9F7;strokeColor=#D8E0DB;strokeWidth=1;fontFamily=Pretendard;fontSize=13;fontColor=#00873C;align=left;verticalAlign=top;spacingLeft=44;spacingTop=8;whiteSpace=wrap;html=1;" value="&lt;font style=&quot;font-size:14px&quot;&gt;&lt;b&gt;3. 실제 주문 접수 및 결제/POS 연동&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px&quot; color=&quot;#4B5563&quot;&gt;(Task &amp; API)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="494" width="352" x="754" y="58" as="geometry" />
+        </mxCell>
+        <mxCell id="P2_i" parent="1" style="shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiMwMDg3M0MiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxMSkgc2NhbGUoMS4wODMzKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTQgMnYyMGwyLTEgMiAxIDItMSAyIDEgMi0xIDIgMSAyLTEgMiAxVjJsLTIgMS0yLTEtMiAxLTItMS0yIDEtMi0xLTIgMVoiIC8+IDxwYXRoIGQ9Ik0xNCA4SDgiIC8+IDxwYXRoIGQ9Ik0xNiAxMkg4IiAvPiA8cGF0aCBkPSJNMTMgMTZIOCIgLz48L2c+PC9zdmc+;html=1;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="766" y="66" as="geometry" />
+        </mxCell>
+        <mxCell id="a0" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#ffffff;strokeColor=#D8E0DB;strokeWidth=1;fontFamily=Pretendard;fontSize=12;fontColor=#14171C;align=left;spacingLeft=52;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;b&gt;휴대폰 브라우저 /phone&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#4B5563&quot;&gt;WebSocket · 16kHz PCM&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="320" x="40" y="124" as="geometry" />
+        </mxCell>
+        <mxCell id="a0_i" parent="1" style="shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiM1RjYzNjgiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxMSkgc2NhbGUoMS4wODMzKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHJlY3Qgd2lkdGg9IjE0IiBoZWlnaHQ9IjIwIiB4PSI1IiB5PSIyIiByeD0iMiIgcnk9IjIiIC8+IDxwYXRoIGQ9Ik0xMiAxOGguMDEiIC8+PC9nPjwvc3ZnPg==;html=1;" value="" vertex="1">
+          <mxGeometry height="34" width="34" x="50" y="137" as="geometry" />
+        </mxCell>
+        <mxCell id="a1" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#03C75A;strokeColor=#00873C;strokeWidth=1;fontFamily=Pretendard;fontSize=12;fontColor=#ffffff;align=left;spacingLeft=52;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;b&gt;CLOVA Speech&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;gRPC 스트리밍 STT · semanticEpd&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="320" x="40" y="194" as="geometry" />
+        </mxCell>
+        <mxCell id="a1_i" parent="1" style="shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiMwMDg3M0MiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxMSkgc2NhbGUoMS4wODMzKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDJhMyAzIDAgMCAwLTMgM3Y3YTMgMyAwIDAgMCA2IDBWNWEzIDMgMCAwIDAtMy0zWiIgLz4gPHBhdGggZD0iTTE5IDEwdjJhNyA3IDAgMCAxLTE0IDB2LTIiIC8+IDxsaW5lIHgxPSIxMiIgeDI9IjEyIiB5MT0iMTkiIHkyPSIyMiIgLz48L2c+PC9zdmc+;html=1;" value="" vertex="1">
+          <mxGeometry height="34" width="34" x="50" y="207" as="geometry" />
+        </mxCell>
+        <mxCell id="a2" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#ffffff;strokeColor=#D8E0DB;strokeWidth=1;fontFamily=Pretendard;fontSize=12;fontColor=#14171C;align=left;spacingLeft=52;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;b&gt;무음 감지 (VAD)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#4B5563&quot;&gt;RMS 1,500 · 무음 0.4초&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="320" x="40" y="264" as="geometry" />
+        </mxCell>
+        <mxCell id="a2_i" parent="1" style="shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiMwM0M3NUEiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxMSkgc2NhbGUoMS4wODMzKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTIgMTB2MyIgLz4gPHBhdGggZD0iTTYgNnYxMSIgLz4gPHBhdGggZD0iTTEwIDN2MTgiIC8+IDxwYXRoIGQ9Ik0xNCA4djciIC8+IDxwYXRoIGQ9Ik0xOCA1djEzIiAvPiA8cGF0aCBkPSJNMjIgMTB2MyIgLz48L2c+PC9zdmc+;html=1;" value="" vertex="1">
+          <mxGeometry height="34" width="34" x="50" y="277" as="geometry" />
+        </mxCell>
+        <mxCell id="a3" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#E9F8EF;strokeColor=#03C75A;strokeWidth=2;fontFamily=Pretendard;fontSize=12;fontColor=#14171C;align=left;spacingLeft=52;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;b&gt;말 끝 판정&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#4B5563&quot;&gt;끝말 규칙 + Smart Turn v3.2 (ONNX)&lt;br&gt;0.7 이상 끝 · 0.3 이하 이어짐 → 2초 더&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="320" x="40" y="334" as="geometry" />
+        </mxCell>
+        <mxCell id="a3_i" parent="1" style="shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiMwM0M3NUEiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxMSkgc2NhbGUoMS4wODMzKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDVhMyAzIDAgMSAwLTUuOTk3LjEyNSA0IDQgMCAwIDAtMi41MjYgNS43NyA0IDQgMCAwIDAgLjU1NiA2LjU4OEE0IDQgMCAxIDAgMTIgMThaIiAvPiA8cGF0aCBkPSJNOSAxM2E0LjUgNC41IDAgMCAwIDMtNCIgLz4gPHBhdGggZD0iTTYuMDAzIDUuMTI1QTMgMyAwIDAgMCA2LjQwMSA2LjUiIC8+IDxwYXRoIGQ9Ik0zLjQ3NyAxMC44OTZhNCA0IDAgMCAxIC41ODUtLjM5NiIgLz4gPHBhdGggZD0iTTYgMThhNCA0IDAgMCAxLTEuOTY3LS41MTYiIC8+IDxwYXRoIGQ9Ik0xMiAxM2g0IiAvPiA8cGF0aCBkPSJNMTIgMThoNmEyIDIgMCAwIDEgMiAydjEiIC8+IDxwYXRoIGQ9Ik0xMiA4aDgiIC8+IDxwYXRoIGQ9Ik0xNiA4VjVhMiAyIDAgMCAxIDItMiIgLz4gPGNpcmNsZSBjeD0iMTYiIGN5PSIxMyIgcj0iLjUiIC8+IDxjaXJjbGUgY3g9IjE4IiBjeT0iMyIgcj0iLjUiIC8+IDxjaXJjbGUgY3g9IjIwIiBjeT0iMjEiIHI9Ii41IiAvPiA8Y2lyY2xlIGN4PSIyMCIgY3k9IjgiIHI9Ii41IiAvPjwvZz48L3N2Zz4=;html=1;" value="" vertex="1">
+          <mxGeometry height="34" width="34" x="50" y="347" as="geometry" />
+        </mxCell>
+        <mxCell id="a4" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#ffffff;strokeColor=#D8E0DB;strokeWidth=1;fontFamily=Pretendard;fontSize=12;fontColor=#14171C;align=left;spacingLeft=52;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;b&gt;끼어들기 · 되감기&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#4B5563&quot;&gt;0.25초 볼륨 낮춤 · 1초 멈춤&lt;br&gt;첫 소리 전에 이어 말하면 다시 판정&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="320" x="40" y="404" as="geometry" />
+        </mxCell>
+        <mxCell id="a4_i" parent="1" style="shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiM1RjYzNjgiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxMSkgc2NhbGUoMS4wODMzKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTMgMTJhOSA5IDAgMSAwIDktOSA5Ljc1IDkuNzUgMCAwIDAtNi43NCAyLjc0TDMgOCIgLz4gPHBhdGggZD0iTTMgM3Y1aDUiIC8+PC9nPjwvc3ZnPg==;html=1;" value="" vertex="1">
+          <mxGeometry height="34" width="34" x="50" y="417" as="geometry" />
+        </mxCell>
+        <mxCell id="a5" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#03C75A;strokeColor=#00873C;strokeWidth=1;fontFamily=Pretendard;fontSize=12;fontColor=#ffffff;align=left;spacingLeft=52;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;b&gt;CLOVA Voice Premium&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;대성 Pro · 150자 문장 · 동시 2&lt;br&gt;실패하면 자막&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="320" x="40" y="474" as="geometry" />
+        </mxCell>
+        <mxCell id="a5_i" parent="1" style="shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiMwMDg3M0MiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxMSkgc2NhbGUoMS4wODMzKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTExIDQuNzAyYS43MDUuNzA1IDAgMCAwLTEuMjAzLS40OThMNi40MTMgNy41ODdBMS40IDEuNCAwIDAgMSA1LjQxNiA4SDNhMSAxIDAgMCAwLTEgMXY2YTEgMSAwIDAgMCAxIDFoMi40MTZhMS40IDEuNCAwIDAgMSAuOTk3LjQxM2wzLjM4MyAzLjM4NEEuNzA1LjcwNSAwIDAgMCAxMSAxOS4yOTh6IiAvPiA8cGF0aCBkPSJNMTYgOWE1IDUgMCAwIDEgMCA2IiAvPiA8cGF0aCBkPSJNMTkuMzY0IDE4LjM2NGE5IDkgMCAwIDAgMC0xMi43MjgiIC8+PC9nPjwvc3ZnPg==;html=1;" value="" vertex="1">
+          <mxGeometry height="34" width="34" x="50" y="487" as="geometry" />
+        </mxCell>
+        <mxCell id="b0" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#03C75A;strokeColor=#00873C;strokeWidth=1;fontFamily=Pretendard;fontSize=12;fontColor=#ffffff;align=left;spacingLeft=52;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;b&gt;HCX 튜닝 모델&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;주문 말 → 슬롯 JSON&lt;br&gt;실패 · 한도 초과는 규칙 NLU&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="320" x="405" y="124" as="geometry" />
+        </mxCell>
+        <mxCell id="b0_i" parent="1" style="shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiMwMDg3M0MiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxMSkgc2NhbGUoMS4wODMzKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTkuOTM3IDE1LjVBMiAyIDAgMCAwIDguNSAxNC4wNjNsLTYuMTM1LTEuNTgyYS41LjUgMCAwIDEgMC0uOTYyTDguNSA5LjkzNkEyIDIgMCAwIDAgOS45MzcgOC41bDEuNTgyLTYuMTM1YS41LjUgMCAwIDEgLjk2MyAwTDE0LjA2MyA4LjVBMiAyIDAgMCAwIDE1LjUgOS45MzdsNi4xMzUgMS41ODFhLjUuNSAwIDAgMSAwIC45NjRMMTUuNSAxNC4wNjNhMiAyIDAgMCAwLTEuNDM3IDEuNDM3bC0xLjU4MiA2LjEzNWEuNS41IDAgMCAxLS45NjMgMHoiIC8+IDxwYXRoIGQ9Ik0yMCAzdjQiIC8+IDxwYXRoIGQ9Ik0yMiA1aC00IiAvPiA8cGF0aCBkPSJNNCAxN3YyIiAvPiA8cGF0aCBkPSJNNSAxOEgzIiAvPjwvZz48L3N2Zz4=;html=1;" value="" vertex="1">
+          <mxGeometry height="34" width="34" x="415" y="137" as="geometry" />
+        </mxCell>
+        <mxCell id="b1" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#ffffff;strokeColor=#D8E0DB;strokeWidth=1;fontFamily=Pretendard;fontSize=12;fontColor=#14171C;align=left;spacingLeft=52;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;b&gt;메뉴 이름 맞추기&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#4B5563&quot;&gt;자모 혼동 거리 0.7 · 별칭 사전&lt;br&gt;베도빅 → 메도빅&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="320" x="405" y="194" as="geometry" />
+        </mxCell>
+        <mxCell id="b1_i" parent="1" style="shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiMwM0M3NUEiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxMSkgc2NhbGUoMS4wODMzKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTMgNmgxOCIgLz4gPHBhdGggZD0iTTcgMTJoMTAiIC8+IDxwYXRoIGQ9Ik0xMCAxOGg0IiAvPjwvZz48L3N2Zz4=;html=1;" value="" vertex="1">
+          <mxGeometry height="34" width="34" x="415" y="207" as="geometry" />
+        </mxCell>
+        <mxCell id="b2" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#E9F8EF;strokeColor=#03C75A;strokeWidth=2;fontFamily=Pretendard;fontSize=12;fontColor=#14171C;align=left;spacingLeft=52;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;b&gt;RagStoreKnowledge&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#4B5563&quot;&gt;별칭 · 묶음 → BM25 + 벡터 RRF&lt;br&gt;Cloud DB pgvector&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="320" x="405" y="264" as="geometry" />
+        </mxCell>
+        <mxCell id="b2_i" parent="1" style="shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiMwM0M3NUEiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxMSkgc2NhbGUoMS4wODMzKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PGNpcmNsZSBjeD0iMTEiIGN5PSIxMSIgcj0iOCIgLz4gPHBhdGggZD0ibTIxIDIxLTQuMy00LjMiIC8+PC9nPjwvc3ZnPg==;html=1;" value="" vertex="1">
+          <mxGeometry height="34" width="34" x="415" y="277" as="geometry" />
+        </mxCell>
+        <mxCell id="b3" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#ffffff;strokeColor=#D8E0DB;strokeWidth=1;fontFamily=Pretendard;fontSize=12;fontColor=#14171C;align=left;spacingLeft=52;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;b&gt;대화 상태 머신&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#4B5563&quot;&gt;대사는 템플릿 · 금액과 쿠폰은 코드 계산&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="320" x="405" y="334" as="geometry" />
+        </mxCell>
+        <mxCell id="b3_i" parent="1" style="shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiMwM0M3NUEiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxMSkgc2NhbGUoMS4wODMzKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHJlY3Qgd2lkdGg9IjgiIGhlaWdodD0iOCIgeD0iMyIgeT0iMyIgcng9IjIiIC8+IDxwYXRoIGQ9Ik03IDExdjRhMiAyIDAgMCAwIDIgMmg0IiAvPiA8cmVjdCB3aWR0aD0iOCIgaGVpZ2h0PSI4IiB4PSIxMyIgeT0iMTMiIHJ4PSIyIiAvPjwvZz48L3N2Zz4=;html=1;" value="" vertex="1">
+          <mxGeometry height="34" width="34" x="415" y="347" as="geometry" />
+        </mxCell>
+        <mxCell id="b4" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#ffffff;strokeColor=#D8E0DB;strokeWidth=1;fontFamily=Pretendard;fontSize=12;fontColor=#14171C;align=left;spacingLeft=52;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;b&gt;복창 확인&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#4B5563&quot;&gt;&quot;네&quot; 전에는 확정하지 않음&lt;br&gt;10개 이상은 한 번 더 확인&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="320" x="405" y="404" as="geometry" />
+        </mxCell>
+        <mxCell id="b4_i" parent="1" style="shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiMwM0M3NUEiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxMSkgc2NhbGUoMS4wODMzKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHJlY3Qgd2lkdGg9IjgiIGhlaWdodD0iNCIgeD0iOCIgeT0iMiIgcng9IjEiIHJ5PSIxIiAvPiA8cGF0aCBkPSJNMTYgNGgyYTIgMiAwIDAgMSAyIDJ2MTRhMiAyIDAgMCAxLTIgMkg2YTIgMiAwIDAgMS0yLTJWNmEyIDIgMCAwIDEgMi0yaDIiIC8+IDxwYXRoIGQ9Im05IDE0IDIgMiA0LTQiIC8+PC9nPjwvc3ZnPg==;html=1;" value="" vertex="1">
+          <mxGeometry height="34" width="34" x="415" y="417" as="geometry" />
+        </mxCell>
+        <mxCell id="b5" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#FFF6E0;strokeColor=#D98A00;strokeWidth=1;fontFamily=Pretendard;fontSize=12;fontColor=#14171C;align=left;spacingLeft=52;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;b&gt;근거 없는 질문&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#4B5563&quot;&gt;지어내지 않고 사장님 질문 카드로&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="320" x="405" y="474" as="geometry" />
+        </mxCell>
+        <mxCell id="b5_i" parent="1" style="shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiNEOThBMDAiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxMSkgc2NhbGUoMS4wODMzKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMTAiIC8+IDxwYXRoIGQ9Ik05LjA5IDlhMyAzIDAgMCAxIDUuODMgMWMwIDItMyAzLTMgMyIgLz4gPHBhdGggZD0iTTEyIDE3aC4wMSIgLz48L2c+PC9zdmc+;html=1;" value="" vertex="1">
+          <mxGeometry height="34" width="34" x="415" y="487" as="geometry" />
+        </mxCell>
+        <mxCell id="c0" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#ffffff;strokeColor=#D8E0DB;strokeWidth=1;fontFamily=Pretendard;fontSize=12;fontColor=#14171C;align=left;spacingLeft=52;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;b&gt;Order → OrderSink&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#4B5563&quot;&gt;core/contracts.py 계약&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="320" x="770" y="124" as="geometry" />
+        </mxCell>
+        <mxCell id="c0_i" parent="1" style="shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiMwM0M3NUEiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxMSkgc2NhbGUoMS4wODMzKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTQgMnYyMGwyLTEgMiAxIDItMSAyIDEgMi0xIDIgMSAyLTEgMiAxVjJsLTIgMS0yLTEtMiAxLTItMS0yIDEtMi0xLTIgMVoiIC8+IDxwYXRoIGQ9Ik0xNCA4SDgiIC8+IDxwYXRoIGQ9Ik0xNiAxMkg4IiAvPiA8cGF0aCBkPSJNMTMgMTZIOCIgLz48L2c+PC9zdmc+;html=1;" value="" vertex="1">
+          <mxGeometry height="34" width="34" x="780" y="137" as="geometry" />
+        </mxCell>
+        <mxCell id="c1" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#E9F8EF;strokeColor=#03C75A;strokeWidth=2;fontFamily=Pretendard;fontSize=12;fontColor=#14171C;align=left;spacingLeft=52;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;b&gt;사장님 확인 카드&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#4B5563&quot;&gt;/api/owner SSE · 수락 · +15분 · 거절&lt;br&gt;Papago로 사장님 언어로 번역&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="320" x="770" y="194" as="geometry" />
+        </mxCell>
+        <mxCell id="c1_i" parent="1" style="shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiMwM0M3NUEiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxMSkgc2NhbGUoMS4wODMzKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0ibTIgNyA0LjQxLTQuNDFBMiAyIDAgMCAxIDcuODMgMmg4LjM0YTIgMiAwIDAgMSAxLjQyLjU5TDIyIDciIC8+IDxwYXRoIGQ9Ik00IDEydjhhMiAyIDAgMCAwIDIgMmgxMmEyIDIgMCAwIDAgMi0ydi04IiAvPiA8cGF0aCBkPSJNMTUgMjJ2LTRhMiAyIDAgMCAwLTItMmgtMmEyIDIgMCAwIDAtMiAydjQiIC8+IDxwYXRoIGQ9Ik0yIDdoMjAiIC8+IDxwYXRoIGQ9Ik0yMiA3djNhMiAyIDAgMCAxLTIgMmEyLjcgMi43IDAgMCAxLTEuNTktLjYzLjcuNyAwIDAgMC0uODIgMEEyLjcgMi43IDAgMCAxIDE2IDEyYTIuNyAyLjcgMCAwIDEtMS41OS0uNjMuNy43IDAgMCAwLS44MiAwQTIuNyAyLjcgMCAwIDEgMTIgMTJhMi43IDIuNyAwIDAgMS0xLjU5LS42My43LjcgMCAwIDAtLjgyIDBBMi43IDIuNyAwIDAgMSA4IDEyYTIuNyAyLjcgMCAwIDEtMS41OS0uNjMuNy43IDAgMCAwLS44MiAwQTIuNyAyLjcgMCAwIDEgNCAxMmEyIDIgMCAwIDEtMi0yVjciIC8+PC9nPjwvc3ZnPg==;html=1;" value="" vertex="1">
+          <mxGeometry height="34" width="34" x="780" y="207" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#ffffff;strokeColor=#D8E0DB;strokeWidth=1;fontFamily=Pretendard;fontSize=12;fontColor=#14171C;align=left;spacingLeft=52;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;b&gt;자동 처리&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#4B5563&quot;&gt;5분 안에 답이 없으면 자동 취소&lt;br&gt;재료 소진은 오늘 품절&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="320" x="770" y="264" as="geometry" />
+        </mxCell>
+        <mxCell id="c2_i" parent="1" style="shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiMwM0M3NUEiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxMSkgc2NhbGUoMS4wODMzKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PGxpbmUgeDE9IjEwIiB4Mj0iMTQiIHkxPSIyIiB5Mj0iMiIgLz4gPGxpbmUgeDE9IjEyIiB4Mj0iMTUiIHkxPSIxNCIgeTI9IjExIiAvPiA8Y2lyY2xlIGN4PSIxMiIgY3k9IjE0IiByPSI4IiAvPjwvZz48L3N2Zz4=;html=1;" value="" vertex="1">
+          <mxGeometry height="34" width="34" x="780" y="277" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#ffffff;strokeColor=#D8E0DB;strokeWidth=1;fontFamily=Pretendard;fontSize=12;fontColor=#14171C;align=left;spacingLeft=52;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;b&gt;손님 주문 현황&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#4B5563&quot;&gt;/phone/orders/&amp;lt;id&amp;gt; · SSE · 손님 취소&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="320" x="770" y="334" as="geometry" />
+        </mxCell>
+        <mxCell id="c3_i" parent="1" style="shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiM1RjYzNjgiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxMSkgc2NhbGUoMS4wODMzKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHJlY3Qgd2lkdGg9IjE0IiBoZWlnaHQ9IjIwIiB4PSI1IiB5PSIyIiByeD0iMiIgcnk9IjIiIC8+IDxwYXRoIGQ9Ik0xMiAxOGguMDEiIC8+PC9nPjwvc3ZnPg==;html=1;" value="" vertex="1">
+          <mxGeometry height="34" width="34" x="780" y="347" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#03C75A;strokeColor=#00873C;strokeWidth=1;fontFamily=Pretendard;fontSize=12;fontColor=#ffffff;align=left;spacingLeft=52;spacingRight=6;whiteSpace=wrap;html=1;" value="&lt;b&gt;Cloud DB phone_orders&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;주문 · 결정 · 사유 · 시각&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="320" x="770" y="404" as="geometry" />
+        </mxCell>
+        <mxCell id="c4_i" parent="1" style="shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiMwMDg3M0MiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxMSkgc2NhbGUoMS4wODMzKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PGVsbGlwc2UgY3g9IjEyIiBjeT0iNSIgcng9IjkiIHJ5PSIzIiAvPiA8cGF0aCBkPSJNMyA1VjE5QTkgMyAwIDAgMCAyMSAxOVY1IiAvPiA8cGF0aCBkPSJNMyAxMkE5IDMgMCAwIDAgMjEgMTIiIC8+PC9nPjwvc3ZnPg==;html=1;" value="" vertex="1">
+          <mxGeometry height="34" width="34" x="780" y="417" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" parent="1" style="rounded=1;arcSize=10;absoluteArcSize=0;fillColor=#ffffff;strokeColor=#D8E0DB;strokeWidth=1;fontFamily=Pretendard;fontSize=12;fontColor=#14171C;align=left;spacingLeft=52;spacingRight=6;whiteSpace=wrap;dashed=1;dashPattern=4 3;html=1;" value="&lt;b&gt;결제 · POS&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#4B5563&quot;&gt;아직 없음. OrderSink 어댑터로 붙인다&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="320" x="770" y="474" as="geometry" />
+        </mxCell>
+        <mxCell id="c5_i" parent="1" style="shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiM1RjYzNjgiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAxMSkgc2NhbGUoMS4wODMzKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHJlY3Qgd2lkdGg9IjIwIiBoZWlnaHQ9IjE0IiB4PSIyIiB5PSI1IiByeD0iMiIgLz4gPGxpbmUgeDE9IjIiIHgyPSIyMiIgeTE9IjEwIiB5Mj0iMTAiIC8+PC9nPjwvc3ZnPg==;html=1;" value="" vertex="1">
+          <mxGeometry height="34" width="34" x="780" y="487" as="geometry" />
+        </mxCell>
+        <mxCell id="v_a0" edge="1" parent="1" source="a0" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=12;strokeColor=#03C75A;strokeWidth=2;endArrow=block;endFill=1;endSize=5;fontFamily=Pretendard;fontSize=10;fontColor=#4B5563;labelBackgroundColor=#F6F9F7;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;html=1;" target="a1" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v_a1" edge="1" parent="1" source="a1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=12;strokeColor=#03C75A;strokeWidth=2;endArrow=block;endFill=1;endSize=5;fontFamily=Pretendard;fontSize=10;fontColor=#4B5563;labelBackgroundColor=#F6F9F7;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;html=1;" target="a2" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v_a2" edge="1" parent="1" source="a2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=12;strokeColor=#03C75A;strokeWidth=2;endArrow=block;endFill=1;endSize=5;fontFamily=Pretendard;fontSize=10;fontColor=#4B5563;labelBackgroundColor=#F6F9F7;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;html=1;" target="a3" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v_b0" edge="1" parent="1" source="b0" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=12;strokeColor=#03C75A;strokeWidth=2;endArrow=block;endFill=1;endSize=5;fontFamily=Pretendard;fontSize=10;fontColor=#4B5563;labelBackgroundColor=#F6F9F7;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;html=1;" target="b1" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v_b1" edge="1" parent="1" source="b1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=12;strokeColor=#03C75A;strokeWidth=2;endArrow=block;endFill=1;endSize=5;fontFamily=Pretendard;fontSize=10;fontColor=#4B5563;labelBackgroundColor=#F6F9F7;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;html=1;" target="b2" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v_b2" edge="1" parent="1" source="b2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=12;strokeColor=#03C75A;strokeWidth=2;endArrow=block;endFill=1;endSize=5;fontFamily=Pretendard;fontSize=10;fontColor=#4B5563;labelBackgroundColor=#F6F9F7;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;html=1;" target="b3" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v_b3" edge="1" parent="1" source="b3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=12;strokeColor=#03C75A;strokeWidth=2;endArrow=block;endFill=1;endSize=5;fontFamily=Pretendard;fontSize=10;fontColor=#4B5563;labelBackgroundColor=#F6F9F7;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;html=1;" target="b4" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v_c0" edge="1" parent="1" source="c0" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=12;strokeColor=#03C75A;strokeWidth=2;endArrow=block;endFill=1;endSize=5;fontFamily=Pretendard;fontSize=10;fontColor=#4B5563;labelBackgroundColor=#F6F9F7;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;html=1;" target="c1" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v_c1" edge="1" parent="1" source="c1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=12;strokeColor=#03C75A;strokeWidth=2;endArrow=block;endFill=1;endSize=5;fontFamily=Pretendard;fontSize=10;fontColor=#4B5563;labelBackgroundColor=#F6F9F7;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;html=1;" target="c2" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v_c2" edge="1" parent="1" source="c2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=12;strokeColor=#03C75A;strokeWidth=2;endArrow=block;endFill=1;endSize=5;fontFamily=Pretendard;fontSize=10;fontColor=#4B5563;labelBackgroundColor=#F6F9F7;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;html=1;" target="c3" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v_c3" edge="1" parent="1" source="c3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=12;strokeColor=#03C75A;strokeWidth=2;endArrow=block;endFill=1;endSize=5;fontFamily=Pretendard;fontSize=10;fontColor=#4B5563;labelBackgroundColor=#F6F9F7;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;html=1;" target="c4" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v_c5" edge="1" parent="1" source="c4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=12;strokeColor=#9AA5A0;strokeWidth=1.5;endArrow=block;endFill=1;endSize=5;fontFamily=Pretendard;fontSize=10;fontColor=#4B5563;labelBackgroundColor=#F6F9F7;jumpStyle=arc;jumpSize=8;dashed=1;dashPattern=5 4;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;html=1;" target="c5" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="x1" edge="1" parent="1" source="a3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=12;strokeColor=#03C75A;strokeWidth=3;endArrow=block;endFill=1;endSize=5;fontFamily=Pretendard;fontSize=10;fontColor=#4B5563;labelBackgroundColor=#F6F9F7;jumpStyle=arc;jumpSize=8;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;html=1;" target="b0" value="글">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="382" y="364" />
+              <mxPoint x="382" y="154" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="x2" edge="1" parent="1" source="b3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=12;strokeColor=#00873C;strokeWidth=2;endArrow=block;endFill=1;endSize=5;fontFamily=Pretendard;fontSize=10;fontColor=#4B5563;labelBackgroundColor=#F6F9F7;jumpStyle=arc;jumpSize=8;dashed=1;dashPattern=5 4;exitX=0;exitY=0.75;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;html=1;" target="a5" value="답">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="368" y="409" />
+              <mxPoint x="368" y="504" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="x3" edge="1" parent="1" source="b4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=12;strokeColor=#03C75A;strokeWidth=3;endArrow=block;endFill=1;endSize=5;fontFamily=Pretendard;fontSize=10;fontColor=#4B5563;labelBackgroundColor=#F6F9F7;jumpStyle=arc;jumpSize=8;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;html=1;" target="c0" value="확정">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="747" y="454" />
+              <mxPoint x="747" y="154" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

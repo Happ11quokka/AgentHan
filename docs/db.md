@@ -102,7 +102,7 @@ AGENTHAN_TEST_DB_URL=postgresql://agenthan:devpass@localhost:54329/agenthan_test
 
 | 무엇 | 값 |
 |---|---|
-| 서비스 | `agenthan-db` = `agenthan-pg-001`(Primary) + `agenthan-pg-002`(Secondary), PostgreSQL 17.11, High CPU 2vCPU·4GB ×2, 시간 요금 |
+| 서비스 | `agenthan-db` = `agenthan-pg-001` + `agenthan-pg-002`(Primary + Secondary), PostgreSQL 17.11, High CPU 2vCPU·4GB ×2, 데이터 10GB, 시간 요금. 만들 때는 001이 Primary였고 11/22 콘솔에서는 002가 Primary다(역할이 한 번 바뀜. 앱은 도메인으로 붙어 영향 없음) |
 | 주소 | Private 도메인 `pg-4c803s.vpc-cdb-kr.ntruss.com:5432` (Failover 때 도메인이 새 Primary를 가리킨다. IP를 적지 않는다) |
 | 네트워크 | `agenthan-vpc` / `agenthan-public`, Public 도메인 없음. 접근 제어 CIDR `10.0.1.0/24` |
 | ACG | 자동 생성 `cloud-postgresql-2fk2gp`에 Inbound TCP 5432 ← `10.0.1.6/32`(전화 서버) 한 줄을 추가했다 |

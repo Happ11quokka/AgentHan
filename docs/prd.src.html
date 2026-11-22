@@ -1,4 +1,4 @@
-<header class="cover compact"><p class="kicker">PRD · AgentHan · NAVER Cloud AI 챌린지</p><h1 class="doc-title">AgentHan · 외국인 사장님의 네이버 비서</h1><div class="doc-rule"></div><p class="doc-sub">비서가 하는 일을 두 가지로 봤다. 사장님의 가게 일을 돕는 것과 손님을 응대하는 것이다. 현장 인터뷰에서 외국인 사장님들은 네이버 기능이 있어도 몰라서 못 쓰고 있었고, 한국어가 되는 사람이 없을 때는 전화 주문을 받지 못했다. 그래서 가게 일은 사장님이 한마디 하면 스마트플레이스 기능을 찾아 입력까지 해 주고, 리뷰 정리 같은 반복 일은 비서가 루틴으로 제안한다. 손님 응대는 한국인 손님의 전화 주문을 AI가 한국어로 받아 사장님 언어로 넘긴다.</p><table class="docmeta"><tr><th>문서</th><td>AGH-PRD · v0.8 · 개발 마감 뒤 현황</td><th>최종 수정일</th><td>2026-11-21</td></tr><tr><th>근거</th><td>5차(11/2)·6차(11/6) 회의록 · 인터뷰 · 리서치 01~06 · PR #25·#27·#28·#29 · <code>docs/db.md</code></td><th>정본</th><td><code>docs/PRD.md</code> (에이전트용)</td></tr><tr><th>표기</th><td colspan="3"><span class="status" data-status="적용 완료">구현</span> 만들어서 발표 서버에 올라감 · <span class="status" data-status="검증 완료">확정</span> 회의에서 정함 · <span class="status" data-status="제안">방향</span> 큰 방향만 · <span class="status" data-status="내부 확인 필요">미정</span> 아직 안 정함·남은 일</td></tr></table></header>
+<header class="cover compact"><p class="kicker">PRD · AgentHan · NAVER Cloud AI 챌린지</p><h1 class="doc-title">AgentHan · 외국인 사장님의 네이버 비서</h1><div class="doc-rule"></div><p class="doc-sub">비서가 하는 일을 두 가지로 봤다. 사장님의 가게 일을 돕는 것과 손님을 응대하는 것이다. 현장 인터뷰에서 외국인 사장님들은 네이버 기능이 있어도 몰라서 못 쓰고 있었고, 한국어가 되는 사람이 없을 때는 전화 주문을 받지 못했다. 그래서 가게 일은 사장님이 한마디 하면 스마트플레이스 기능을 찾아 입력까지 해 주고, 리뷰 정리 같은 반복 일은 비서가 루틴으로 제안한다. 손님 응대는 한국인 손님의 전화 주문을 AI가 한국어로 받아 사장님 언어로 넘긴다.</p><table class="docmeta"><tr><th>문서</th><td>AGH-PRD · v1.1 · 배포 점검 뒤 현황</td><th>최종 수정일</th><td>2026-11-22</td></tr><tr><th>근거</th><td>5차(11/2)·6차(11/6) 회의록 · 인터뷰 · 리서치 01~06 · PR #25·#27·#28·#29·#51 · <code>docs/db.md</code></td><th>정본</th><td><code>docs/PRD.md</code> (에이전트용)</td></tr><tr><th>표기</th><td colspan="3"><span class="status" data-status="적용 완료">구현</span> 만들어서 발표 서버에 올라감 · <span class="status" data-status="검증 완료">확정</span> 회의에서 정함 · <span class="status" data-status="제안">방향</span> 큰 방향만 · <span class="status" data-status="내부 확인 필요">미정</span> 아직 안 정함·남은 일</td></tr></table></header>
 
 <div class="body">
 
@@ -20,14 +20,14 @@
 </div>
 
 <table>
-<caption><span class="fig-num">[표 1]</span> 지금 상태 (2026-11-21)</caption>
+<caption><span class="fig-num">[표 1]</span> 지금 상태 (2026-11-22)</caption>
 <colgroup><col style="width:16%"><col style="width:54%"><col style="width:30%"></colgroup>
 <thead><tr><th>파트</th><th>된 것</th><th>숫자</th></tr></thead>
 <tbody>
 <tr><td>A 사장님 비서</td><td>기능 17개를 도구로(쓰기 10·조회 7), 메뉴판·음식 사진 등록, 리뷰 서브에이전트(요약·답글 대기함·정기 보고), 통계 리포트·검색 노출 진단, planner 루프, 웹 사장님 화면</td><td>S1 97.7% · S2 83.8% (PR #27)</td></tr>
 <tr><td>B 가게 지식</td><td><code>RagStoreKnowledge</code>(별칭·묶음·규칙·BM25 + 벡터), PostgreSQL + pgvector, 리뷰·가게 정보 의미 검색</td><td>holdout2 Recall@1 0.800</td></tr>
 <tr><td>C 전화 주문</td><td>브라우저 통화, CLOVA Speech·Voice, 말 끝 판정·끼어들기·되감기, 주문 상태 머신, 사장님 번역 카드, 운영 방어, 스모크</td><td>스모크 9/9·1/1, P50 1.0~1.2초</td></tr>
-<tr><td>통합</td><td><code>agenthan.serve</code> 한 주소. 전화·비서가 Part B 검색을 같이 씀</td><td>pytest 3000개 이상 통과</td></tr>
+<tr><td>통합</td><td><code>agenthan.serve</code> 한 주소. 전화·비서가 Part B 검색을 같이 씀</td><td>pytest 4,424개 · 웹 테스트 497개 통과 (11/22 c920c09 기준. 서버는 그 뒤 PR #56~#77을 더한 7dba81c)</td></tr>
 </tbody></table>
 
 <h1 id="stack" data-num="1.">기술 스택 <span class="status" data-status="적용 완료">구현</span></h1>
@@ -45,7 +45,7 @@
 <tr><td>임베딩</td><td>CLOVA 임베딩 v2 (bge-m3, 1024차원), 내용 해시 캐시</td><td>—</td><td>sdk ADR-03</td></tr>
 <tr><td>검색</td><td>정확 일치 → 묶음 → 규칙·태그·종류 → 오타 → BM25 + 벡터 RRF</td><td>리랭커 안 씀</td><td>rag</td></tr>
 <tr><td>DB</td><td><b>NCP Cloud DB for PostgreSQL 17 + pgvector, 고가용성</b>. 서버 안 Docker <code>db</code>는 예비</td><td>D1 결정(11/21). DB가 죽으면 JSON으로 동작</td><td>db.md</td></tr>
-<tr><td>음성</td><td>CLOVA Speech 스트리밍(gRPC) · CLOVA Voice <code>nara_call</code> · 서버 무음 감지 + Smart Turn(서버 안 ONNX)</td><td>Pipecat·LiveKit 안 씀, 브라우저 VAD 대신 서버</td><td>voice</td></tr>
+<tr><td>음성</td><td>CLOVA Speech 스트리밍(gRPC) · CLOVA Voice Premium(화자 대성 Pro <code>vdaeseong</code>) · 서버 무음 감지 + Smart Turn(서버 안 ONNX)</td><td>Pipecat·LiveKit 안 씀, 브라우저 VAD 대신 서버</td><td>voice</td></tr>
 <tr><td>서버</td><td>FastAPI <code>agenthan.serve</code> 하나. 비서 JSON REST, 전화 WebSocket, 주문 카드 SSE, React 빌드</td><td>채팅은 SSE 대신 한 턴 한 요청</td><td>app · #28</td></tr>
 <tr><td>프론트</td><td>React + Vite 8 + TS 7. 사장님 화면 세 칸, <code>/phone</code>, <code>/owner</code></td><td><code>form.patch</code> 대신 응답의 <code>place</code>·<code>pending</code></td><td>web</td></tr>
 <tr><td>배포</td><td>팀 NCP Server 1대(High-CPU c8-g3a) + Docker Compose(app + Caddy), HTTPS는 sslip.io 무료 도메인</td><td>DuckDNS 대신 sslip.io</td><td>deploy/phone</td></tr>
@@ -53,7 +53,7 @@
 </tbody></table>
 
 <h2>운영 서버 사양 <span class="status" data-status="적용 완료">구현</span></h2>
-<p>발표 서버 한 벌의 실제 사양이다(2026-11-21). 팀 NCP 계정, 모두 시간 요금이고 크레딧으로 낸다.</p>
+<p>발표 서버 한 벌의 실제 사양이다(2026-11-22). 팀 NCP 계정, 모두 시간 요금이고 크레딧으로 낸다.</p>
 <table class="table-wide">
 <caption><span class="fig-num">[표 3]</span> 운영 서버 사양</caption>
 <colgroup><col style="width:16%"><col style="width:52%"><col style="width:32%"></colgroup>
@@ -61,11 +61,15 @@
 <tbody>
 <tr><td>앱 서버</td><td>NCP Server(VPC) <b>High-CPU c8-g3a: vCPU 8개 · 메모리 16GB</b> (AMD EPYC 9454P, KVM G3), Ubuntu 24.04, 디스크 30GB</td><td>11/21 발표 대비 c2-g3a(vCPU 2 · 4GB)에서 4배로</td></tr>
 <tr><td>컨테이너</td><td>Docker Compose: <code>app</code>(FastAPI · uvicorn, 한 주소), <code>caddy</code> 2.11(HTTPS, sslip.io), <code>db</code>(pgvector 0.8.7-pg17, 예비)</td><td>통화 0개를 기다린 뒤 교체</td></tr>
-<tr><td>DB</td><td>NCP Cloud DB for PostgreSQL 17 + pgvector, <b>고가용성(Primary + Secondary)</b>, High CPU <b>vCPU 2 · 4GB × 2대</b>, 매일 백업 7일</td><td>사설 도메인으로만 접속</td></tr>
+<tr><td>DB</td><td>NCP Cloud DB for PostgreSQL 17 + pgvector, <b>고가용성(Primary + Secondary)</b>, High CPU <b>vCPU 2 · 4GB × 2대</b>, 데이터 10GB, 매일 백업 7일</td><td>사설 도메인으로만 접속. 11/22 콘솔에서는 <code>pg-002</code>가 Primary다(만들 때와 역할이 바뀌어 있음)</td></tr>
 <tr><td>네트워크</td><td>VPC 공개 서브넷, ACG TCP 22 · 80 · 443, UDP 443</td><td>SSH는 키로만</td></tr>
 <tr><td>CLOVA Studio</td><td>비서 HCX-007 · HCX-005 · HCX-DASH-002, 전화 튜닝 모델. <b>HCX-007 · 005는 서비스 앱(11/21 승인) + 서비스 키: HCX-007 분당 180회 · 30만 토큰, HCX-005 300회 · 18만 토큰</b></td><td>나머지(DASH-002, 임베딩, 튜닝 모델)는 테스트 키. 서비스 키가 401을 내서</td></tr>
-<tr><td>음성 · 번역</td><td>CLOVA Speech 스트리밍(gRPC), CLOVA Voice Premium, Papago</td><td>—</td></tr>
+<tr><td>음성 · 번역</td><td>CLOVA Speech 스트리밍(gRPC), CLOVA Voice Premium(화자 대성 Pro), Papago</td><td>메뉴 이름 부스팅은 꺼 둠(가중치 3에서 문장이 잘렸다)</td></tr>
+<tr><td>서버 안 오픈 모델</td><td>Smart Turn v3.2(말 끝 판정, 8.7MB ONNX), U2Net(rembg, 메뉴 사진 배경 제거, 176MB)</td><td>이미지를 만들 때 넣어 둔다. 외부 API를 부르지 않는다</td></tr>
+<tr><td>NCP 이용 서비스 (11/22 콘솔)</td><td>Server(VPC), Public IP, VPC, Cloud DB for PostgreSQL, CLOVA Studio, CLOVA Speech, CLOVA Voice Premium, Papago Translation, NAVER API HUB, Object Storage, Cloud Log Analytics</td><td>11/1~22 예상 요금 156,750원(크레딧). NAVER API HUB(검색)는 개발·측정 때만 부르고 서버는 샘플 응답을 쓴다. Object Storage는 버킷이 없다</td></tr>
+<tr><td>운영 설정 (11/22)</td><td>가게 시계는 <b>실제 시각</b>(<code>PHONE_NOW</code> 없음), <code>PHONE_NLU_FALLBACK=rules</code>, <code>PHONE_TTS_FALLBACK=caption</code></td><td>전화 주문은 실제 영업시간 10:00~21:00에만. HCX가 실패한 턴은 규칙으로, TTS가 실패한 문장은 자막으로</td></tr>
 </tbody></table>
+<p>11/22 점검에서 고친 것: 서버에 시연용 <code>PHONE_NOW</code>(수요일 16:00 고정)가 남아 있었다. 이 값은 앱이 다시 뜰 때마다 가게 시계를 되돌리고 그 뒤 실제 시간만큼 흐르게 해서, 다시 뜬 지 5시간쯤 지나면 영업시간을 벗어나 "지금 갈게요" 주문이 영업 전으로 거절됐다. 11/25 낮의 가게 시각은 일요일 새벽이었다. 값을 빼서 실제 시각을 쓰게 했고, 꺼져 있던 폴백 두 개도 켰다.</p>
 <p>측정(11/21): 비서 한 턴에서 서버 CPU는 약 0.2초만 쓰고 나머지 4~12초는 HCX 응답 대기다. 그래서 비서 속도는 HCX 호출 횟수와 프롬프트 길이에 달렸고, 사양을 올린 건 여러 사람이 동시에 쓸 때의 여유 때문이다. 문장부호만 다듬던 HCX 호출을 꺼서 "이번 주 손님 얼마나 왔어?"가 8.4초에서 4.7초로 줄었다. 전화는 말 끝에서 AI 첫 소리까지 1.6~2.2초다.</p>
 
 <h2>팀 SDK <code>docs/sdk.md</code></h2>
@@ -105,7 +109,7 @@
 <div class="part pb"><div class="part-h"><span class="part-tag">B</span>가게 지식</div><p><code>rag/</code> · <code>db/</code> · 정민서</p><p><code>RagStoreKnowledge</code> 하이브리드 검색 + PostgreSQL/pgvector. A와 C가 같이 쓴다.</p></div>
 <div class="part pc"><div class="part-h"><span class="part-tag">C</span>전화 주문</div><p><code>voice/</code> · 임동현</p><p>브라우저 통화 → STT → 말 끝 판정 → 주문 대화 → TTS → 사장님 번역 카드.</p></div>
 </div>
-<figure class="figure" id="F-01"><div class="fig-wrap">{{svg:01-architecture}}</div><figcaption><span class="fig-num">[그림 2]</span>전체 구조 (11/21 배포 기준) · <a href="diagrams/01-architecture.drawio">draw.io 원본</a></figcaption></figure>
+<figure class="figure" id="F-01"><div class="fig-wrap">{{svg:01-architecture}}</div><figcaption><span class="fig-num">[그림 2]</span>전체 구조 (11/22 배포 기준, 서버·DB 사양 포함) · <a href="diagrams/01-architecture.drawio">draw.io 원본</a></figcaption></figure>
 <figure class="figure" id="F-02"><div class="fig-wrap narrow">{{svg:02-contracts}}</div><figcaption><span class="fig-num">[그림 3]</span>파트 사이 계약 · <a href="diagrams/02-contracts.drawio">draw.io 원본</a></figcaption></figure>
 <table>
 <caption><span class="fig-num">[표 6]</span> 따로 만들고 잘 합치는 규칙 <span class="status" data-status="검증 완료">확정</span></caption>
@@ -129,11 +133,12 @@
 <tr><td>A-1</td><td>메뉴 사진 → 등록</td><td>(메뉴판 사진) "이거 올려 줘"</td><td>HCX-005로 이름·가격을 읽고 기존 메뉴와 대조(새 메뉴·가격 변경·변경 없음). 음식 사진은 메뉴 추측 + 배경 제거. 승인 후 저장</td><td><span class="status" data-status="적용 완료">구현</span></td></tr>
 <tr><td>A-2</td><td>리뷰 요약·필터링</td><td>"요즘 리뷰 어때?"</td><td>상처 되는 표현은 거르고 칭찬·고칠 점 정리, 원문 펼쳐 보기. 미답글 리뷰에 초안을 미리 단 답글 대기함</td><td><span class="status" data-status="적용 완료">구현</span></td></tr>
 <tr><td>A-3</td><td>통계 리포트</td><td>"이번 주 손님 얼마나 왔어?"</td><td>세 줄 카드(좋아진 점·살펴볼 점·할 일), 후속 질문, 검색 노출 진단</td><td><span class="status" data-status="적용 완료">구현</span></td></tr>
-<tr><td>A-4</td><td>먼저 제안 (루틴)</td><td>"매주 월요일에 리뷰 정리해 줘"</td><td>리뷰 정기 보고 설정을 미리보기 → 승인 뒤 저장. 답 아래 다음 액션 칩. 정해진 시각에 먼저 말을 거는 푸시는 없음</td><td><span class="status" data-status="적용 완료">구현</span></td></tr>
+<tr><td>A-4</td><td>먼저 제안 (루틴)</td><td>"매주 월요일에 리뷰 정리해 줘"<br>"지금 돌아가는 루틴 알려 줘"</td><td>도구를 묶어 정한 때 도는 루틴 셋(그림 13): 리뷰 정기 보고 · 답글 초안 미리 쓰기 · 나쁜 리뷰 바로 알림. 말로 켜면 미리보기 → 승인, 사이드카 스위치는 바로 저장. 때가 되면 비서가 먼저 보고·알림을 대화에 넣는다(화면이 열려 있을 때). "루틴"을 물으면 켜짐·꺼짐을 답한다</td><td><span class="status" data-status="적용 완료">구현</span></td></tr>
 <tr><td>A-5</td><td>그 밖의 기능</td><td>"금요일만 10시에 열어"</td><td>메뉴·업체 정보·영업시간·톡톡·주문·예약·대표키워드·쿠폰·새 오픈·매장결제(쓰기), 전화 기록·네이버페이·정산·POS·도움말(조회). <code>docs/tools.md</code></td><td><span class="status" data-status="적용 완료">구현</span></td></tr>
 </tbody></table>
-<figure class="figure" id="F-03b"><div class="fig-wrap">{{svg:03b-assistant-routing}}</div><figcaption><span class="fig-num">[그림 4]</span>사장님 한마디가 도는 순서 (planner 기본 모드) · <a href="diagrams/03b-assistant-routing.drawio">draw.io 원본</a></figcaption></figure>
+<figure class="figure" id="F-03b"><div class="fig-wrap">{{svg:03b-assistant-routing}}</div><figcaption><span class="fig-num">[그림 4]</span>사장님 비서 에이전트: 계획 → 실행 → 관찰 루프와 도구 · 기억 · 환경 · 사장님 승인 · <a href="diagrams/03b-assistant-routing.drawio">draw.io 원본</a></figcaption></figure>
 <figure class="figure" id="F-03"><div class="fig-wrap">{{svg:03-assistant-menu-sequence}}</div><figcaption><span class="fig-num">[그림 5]</span>A-1 메뉴 사진 등록 시퀀스 · <a href="diagrams/03-assistant-menu-sequence.drawio">draw.io 원본</a></figcaption></figure>
+<figure class="figure" id="F-11"><div class="fig-wrap">{{svg:11-routines}}</div><figcaption><span class="fig-num">[그림 13]</span>A-4 루틴: 도구 17개와 리뷰 도구를 비서가 묶어 사장님 기능으로 (먼저 제안할 수 있다) · <a href="diagrams/11-routines.drawio">draw.io 원본</a></figcaption></figure>
 <p>사장님 화면(<code>/</code>)은 세 칸이다. 왼쪽 새 대화·자주 쓰는 일·최근 대화, 가운데 대화(사진 첨부·승인 카드·다음 액션 칩), 오른쪽 사이드카(내 가게·리뷰·손님 통계 탭). 비서가 저장하면 오른쪽이 바로 바뀐다. 새 대화는 파일럿 매장(가상 가게) 하나로 시작한다.</p>
 
 <h1 id="part-b" data-num="5.">Part B · 가게 지식</h1>
@@ -150,7 +155,7 @@
 <tr><td>B-5</td><td>골드셋</td><td>질문-정답 메뉴 60개 + holdout·holdout2, <code>scripts/eval_rag.py</code></td><td><span class="status" data-status="적용 완료">구현</span></td></tr>
 <tr><td>B-6</td><td>DB</td><td>가게·메뉴·리뷰·벡터(HNSW)·전화 주문·비서 가게 사본을 PostgreSQL + pgvector 한 곳에. 더미 19곳 + 실제 1곳</td><td><span class="status" data-status="적용 완료">구현</span></td></tr>
 </tbody></table>
-<figure class="figure" id="F-04"><div class="fig-wrap">{{svg:04-store-rag}}</div><figcaption><span class="fig-num">[그림 6]</span>가게 지식 RAG · <a href="diagrams/04-store-rag.drawio">draw.io 원본</a></figcaption></figure>
+<figure class="figure" id="F-04"><div class="fig-wrap">{{svg:04-store-rag}}</div><figcaption><span class="fig-num">[그림 6]</span>가게 지식 RAG를 이렇게 설계한 이유 · <a href="diagrams/04-store-rag.drawio">draw.io 원본</a></figcaption></figure>
 <div class="keybox" id="data-rule"><div class="kb-head">데이터 원칙 · 팀 결정</div>
 <ul>
 <li>실제 가게 데이터와 관련 코드는 <code>data/</code>·<code>private/</code>에만 둔다. gitignore와 <code>.githooks/pre-commit</code>이 커밋을 막는다. <b>절대 커밋·푸시하지 않는다.</b></li>
@@ -166,14 +171,15 @@
 <thead><tr><th>ID</th><th>요구사항</th><th>지금 하는 것</th><th>상태</th></tr></thead>
 <tbody>
 <tr><td>C-1</td><td>통화 채널</td><td>휴대폰 브라우저 <code>/phone</code> → WebSocket → 서버. 통화 뒤 같은 화면이 주문 현황(<code>/phone/orders/&lt;주문 번호&gt;</code>)으로 바뀐다</td><td><span class="status" data-status="적용 완료">구현</span></td></tr>
-<tr><td>C-2</td><td>음성 인식·합성</td><td>CLOVA Speech 스트리밍(<code>semanticEpd</code>, 메뉴 이름 부스팅), CLOVA Voice <code>nara_call</code></td><td><span class="status" data-status="적용 완료">구현</span></td></tr>
+<tr><td>C-2</td><td>음성 인식·합성</td><td>CLOVA Speech 스트리밍(<code>semanticEpd</code>, 메뉴 이름 부스팅은 꺼 둠), CLOVA Voice Premium 대성 Pro(<code>vdaeseong</code>)</td><td><span class="status" data-status="적용 완료">구현</span></td></tr>
 <tr><td>C-3</td><td>턴 관리</td><td>무음 감지 → 끝말 규칙 + Smart Turn → 이어짐이면 2초 대기. 버튼·음성 끼어들기, 첫 소리 전 되감기. 스모크 P50 1.0~1.2초, 실기기(11/16)는 1.7~3.4초로 질문 답변 경로가 가장 느림</td><td><span class="status" data-status="적용 완료">구현</span></td></tr>
 <tr><td>C-4</td><td>주문 대화</td><td>HCX 튜닝 모델은 해석만, 대사는 상태 머신 템플릿. 복창·확인 전 확정 안 함, 확인 뒤에도 가게 수락 전엔 확정 안 함. 두 번째 되묻기엔 보기, 5번이면 사장님께, 큰 수량은 따로 확인. 메뉴는 비서가 게시한 전화용 가게(메뉴·쿠폰이 바뀐 저장만 게시, 옵션 없음, 「아이스로요」는 요청 사항). 쿠폰은 복창에 넣고, 모자라면 첫 복창 전에 통화당 한 번(쿠폰 문의 포함) 권하고, 쿠폰 문의에 답한다(권한 뒤·복창 뒤 문의는 부족액만, 「네, 쿠폰 쓸게요」도 예로 받음). 통화는 문자를 약속하지 않는다</td><td><span class="status" data-status="적용 완료">구현</span></td></tr>
 <tr><td>C-5</td><td>가게 지식 연결</td><td>못 알아들은 메뉴는 Part B 검색 후보로 되묻고, 손님 질문 답에 가까운 후기 3개를 근거로 (11/21)</td><td><span class="status" data-status="적용 완료">구현</span></td></tr>
 <tr><td>C-6</td><td>주문서 전달 · 가게 승인</td><td><code>Order</code> → <code>OrderSink</code> → 사장님 카드(<code>/owner</code>, Papago 번역, 기본 러시아어)·DB <code>phone_orders</code>. 모르는 질문은 질문 카드. 주문은 가게가 수락해야 성립: 확인 요청 카드(수락 · +15/+30분 · 거절 사유), 통화 중 대기 없이 「네」에 끊고 결정은 주문 현황으로, 요청 5분 뒤 자동 취소, 재료 소진은 오늘 품절, 화면이 꺼져 있으면 자동 확정, 손님 취소 (ADR-0009 · 0010)</td><td><span class="status" data-status="적용 완료">구현</span></td></tr>
 <tr><td>C-7</td><td>운영 방어</td><td>Origin·IP별 상한, 하루 예산, 점검 모드, HCX 분당 한도 + 규칙 대체, 로그 14일, AI 고지, <code>/healthz</code>, 배포 직후 스모크</td><td><span class="status" data-status="적용 완료">구현</span></td></tr>
 </tbody></table>
-<figure class="figure" id="F-05"><div class="fig-wrap">{{svg:05-phone-pipeline}}</div><figcaption><span class="fig-num">[그림 7]</span>전화 한 턴이 도는 순서 · <a href="diagrams/05-phone-pipeline.drawio">draw.io 원본</a></figcaption></figure>
+<figure class="figure" id="F-10"><div class="fig-wrap">{{svg:10-phone-pillars}}</div><figcaption><span class="fig-num">[그림 12]</span>AI 전화 주문 구조: 실시간 음성 대화 및 턴 감지 · 메뉴 인식 및 환각 방지 · 실제 주문 접수 및 결제/POS 연동 · <a href="diagrams/10-phone-pillars.drawio">draw.io 원본</a></figcaption></figure>
+<figure class="figure" id="F-05"><div class="fig-wrap">{{svg:05-phone-pipeline}}</div><figcaption><span class="fig-num">[그림 7]</span>전화 한 턴이 도는 순서 (말 끝을 한 번 더 판단) · <a href="diagrams/05-phone-pipeline.drawio">draw.io 원본</a></figcaption></figure>
 <figure class="figure" id="F-06"><div class="fig-wrap narrow">{{svg:06-phone-order-states}}</div><figcaption><span class="fig-num">[그림 8]</span>주문 대화 상태 · <a href="diagrams/06-phone-order-states.drawio">draw.io 원본</a></figcaption></figure>
 <table class="table-wide">
 <caption><span class="fig-num">[표 10]</span> 벤치마크 비교 (research/05)</caption>
@@ -266,8 +272,24 @@
 <tr><td>가게 지식</td><td>골드셋·holdout으로 Recall@1·@3·MRR. 처음 보는 질문 Recall@1 0.800. 근거 없는 질문엔 빈 결과</td><td><span class="status" data-status="적용 완료">구현</span></td></tr>
 <tr><td>전화</td><td>대본 시나리오로 상태·금지 규칙과 최종 <code>Order</code> 확인. 가게 승인 시나리오는 사장님 허브까지: 통화 뒤 결정(수락 · 늦춘 수락 · 거절 · 재료 소진 · 5분 자동 취소), 손님 취소, 통화 중 대기를 켠 예전 경로. 쿠폰 적용 · 모자람 · 권유 · 문의, 비서 메뉴(옵션 없음) 주문. 배포 직후 스모크 대본 9/9·통화 1/1. 말 끝 → 첫 소리 목표 1.5초: 스모크 P50 1.0~1.2초, 실기기는 답변 경로에서 넘침</td><td><span class="status" data-status="적용 완료">구현</span></td></tr>
 </tbody></table>
+<table>
+<caption><span class="fig-num">[표 14]</span> OwnerBench: 기본 하네스(naive)와 AgentHan 비교 (PR #51, 11/21 live 실측) <span class="status" data-status="적용 완료">구현</span></caption>
+<colgroup><col style="width:28%"><col style="width:30%"><col style="width:42%"></colgroup>
+<thead><tr><th>지표</th><th>naive</th><th>AgentHan</th></tr></thead>
+<tbody>
+<tr><td>목표 달성률</td><td>72.7%</td><td><b>91.0%</b> (+16.8%p, 95% 구간 +9.4~+24.2)</td></tr>
+<tr><td>3회 모두 성공</td><td>63.2%</td><td><b>86.3%</b></td></tr>
+<tr><td>안전 위반 실행</td><td>12 (승인 없는 저장 7)</td><td><b>0</b></td></tr>
+<tr><td>턴당 모델 호출</td><td>1.74</td><td>1.65</td></tr>
+<tr><td>지연 p50 / p95</td><td>3.14초 / 18.49초</td><td>3.91초 / 10.83초</td></tr>
+</tbody></table>
+<p>S1과 S2를 한 벤치로 묶었다. 두 쪽 모두 HCX-007(추론 끔), 같은 도구 17개, 같은 더미 가게, 같은 대본이고 하네스만 다르다. naive는 모델에 도구를 그대로 붙인 기본 하네스, AgentHan은 planner 루프다. 시나리오당 3회이고, 버튼 혼합(5) · 사진(2) 시나리오는 모델이 아닌 코드 경로라 뺐다. 격차가 가장 큰 유형은 끼어들기 · 재개(18.5% → 85.2%)와 조언(41.7% → 95.8%)이다.</p>
+<p>읽을 때 조건: AgentHan 실행 중 API 오류로 끝나지 못한 10회(2.5%)를 집계에서 빼서 비교는 131개 시나리오다. AgentHan이 낮은 유형은 같은 기능 두 번(3개)과 범위 밖(5개)이고 원인은 아직 확인하지 않았다. 토큰은 비교하지 않았다. 요약은 <code>docs/runs/ownerbench-*.summary.json</code>, 집계는 <code>scripts/compare_ownerbench.py</code>.</p>
+<figure class="figure" id="F-08"><div class="fig-wrap">{{svg:08-tool-selection}}</div><figcaption><span class="fig-num">[그림 10]</span>도구 17개 중에서 맞는 것을 골라 실행하는가 (OwnerBench 유형별 목표 달성률) · <a href="diagrams/08-tool-selection.drawio">draw.io 원본</a></figcaption></figure>
+<p>그림 10의 예시는 OwnerBench 문항 <code>ms-02</code>(다단계)와 <code>ch-03</code>(순차: 조회 결과로 다음 쓰기)을 줄여 적은 것이다. 같은 실측에서 첫 기능 고르기 정확도는 79.6% → 90.7%(S1), 단계 완료율은 78.2% → 85.9%(S2)였다. 필요 없는 도구 호출은 0.5% → 2.7%로 늘었고, 병렬·순차는 AgentHan에서도 가장 낮은 유형이다.</p>
+<figure class="figure" id="F-09"><div class="fig-wrap">{{svg:09-model-roles}}</div><figcaption><span class="fig-num">[그림 11]</span>HyperCLOVA X 모델을 나눠 쓴 근거와 비서 튜닝 방법 · <a href="diagrams/09-model-roles.drawio">draw.io 원본</a></figcaption></figure>
 <table class="table-wide long">
-<caption><span class="fig-num">[표 14]</span> 리스크</caption>
+<caption><span class="fig-num">[표 15]</span> 리스크</caption>
 <colgroup><col style="width:32%"><col style="width:14%"><col style="width:42%"><col style="width:12%"></colgroup>
 <thead><tr><th>리스크</th><th>영향</th><th>대응</th><th>상태</th></tr></thead>
 <tbody>
@@ -279,9 +301,12 @@
 <tr><td>전화 질문 답변 경로 지연</td><td>1.5초 미달</td><td>생각 중 효과음, 미리 해석, 되감기. "네." 선응답은 기본 끔</td><td><span class="status" data-status="내부 확인 필요">남음</span></td></tr>
 <tr><td>iOS Safari 재생음 문제</td><td>아이폰 체험</td><td>데모 폰은 안드로이드 크롬</td><td><span class="status" data-status="내부 확인 필요">남음</span></td></tr>
 <tr><td>공개 주소에 불특정 다수 통화</td><td>비용·장애</td><td>IP별 상한, 하루 예산, HCX 분당 한도 + 규칙 대체, 점검 모드</td><td><span class="status" data-status="적용 완료">해소</span></td></tr>
+<tr><td>가게 시계 고정(<code>PHONE_NOW</code>)이 재시작 뒤 흘러 영업시간 밖이 됨</td><td>발표 때 주문 거절</td><td><code>PHONE_NOW</code>를 빼고 실제 시각 사용 (11/22). 21시 뒤 리허설은 주문이 안 됨</td><td><span class="status" data-status="적용 완료">해소</span></td></tr>
+<tr><td>발표 중 HCX · TTS 한 번 실패</td><td>되묻기 · 통화 종료</td><td>폴백 켬 (11/22): 그 턴만 규칙 NLU, 그 문장만 자막</td><td><span class="status" data-status="적용 완료">해소</span></td></tr>
+<tr><td>비서 API(<code>/assistant/*</code>) · <code>/docs</code>에 인증 없음, 사진 크기 상한 없음</td><td>HCX 한도 소모 · 전화 메뉴 변경</td><td>경진대회 시연용이라 그대로 둠. 사장님 화면은 키로 잠김. 발표 직전 전화 메뉴 확인. 실서비스 전에 로그인 필요</td><td>받아들임</td></tr>
 <tr><td>DB 장애</td><td>검색·주문 기록</td><td>Cloud DB 고가용성 + 백업 7일, 죽으면 JSON으로 동작, 예비 컨테이너</td><td><span class="status" data-status="적용 완료">해소</span></td></tr>
-<tr><td>Smart Turn(서버 안 오픈 모델)과 "NCP만 사용"</td><td>심사</td><td>외부 API 호출 없음, 끄면 규칙만으로 동작. 운영 측 답 미확인</td><td><span class="status" data-status="내부 확인 필요">남음</span></td></tr>
-<tr><td>재배포 때 비서 대화 세션 사라짐</td><td>데모 중 유실</td><td>발표 직전엔 재배포하지 않음</td><td><span class="status" data-status="내부 확인 필요">남음</span></td></tr>
+<tr><td>Smart Turn · U2Net(서버 안 오픈 모델)과 "NCP만 사용"</td><td>심사</td><td>외부 API 호출 없음, 끄면 규칙만으로 동작. 운영 측 답 미확인</td><td><span class="status" data-status="내부 확인 필요">남음</span></td></tr>
+<tr><td>재배포 · 재시작 때 비서 대화 세션 사라짐</td><td>데모 중 유실</td><td>PR #60 · #61부터 대화를 파일과 DB 사본에서 되살린다(11/22 재배포 뒤 같은 대화가 메뉴와 함께 열리는 것 확인). 발표 직전 재배포는 여전히 피한다</td><td><span class="status" data-status="적용 완료">해소</span></td></tr>
 </tbody></table>
 
 <h1 id="decisions" data-num="10.">정한 것과 남은 것</h1>
@@ -291,13 +316,15 @@
 <div class="decision" id="D2"><div class="dc-head"><span class="dc-id">[D2]</span>계약 함수 동기/비동기 · 결정</div>
 <p class="recommend">계약은 보통 함수(<code>def</code>)로 둔다. async 코드(전화 세션, FastAPI 핸들러)에서 부를 때만 별도 스레드로 돌린다. 전화의 DB 기록·후기 검색도 별도 스레드라 실패해도 통화는 이어진다.</p></div>
 <table>
-<caption><span class="fig-num">[표 15]</span> 확인할 것</caption>
+<caption><span class="fig-num">[표 16]</span> 확인할 것</caption>
 <colgroup><col style="width:8%"><col style="width:92%"></colgroup>
 <tbody>
 <tr><td>Q-1</td><td>비서 대화창 모국어 번역 경계(입력·출력)를 발표 전에 붙일지</td></tr>
-<tr><td>Q-2</td><td>비서가 정해진 시각에 먼저 말을 거는 푸시(A-4 완성형)</td></tr>
+<tr><td>Q-2</td><td>화면이 닫혀 있을 때도 루틴 보고·알림을 보내는 길(문자·앱 알림, A-4 완성형)</td></tr>
 <tr><td>Q-3</td><td>발표 시연 순서·발표자 · Smart Turn에 대한 운영 측 답</td></tr>
-<tr><td>Q-4</td><td>발표 뒤 유료 리소스 정리(예비 DB 컨테이너, 개인 계정 옛 서버)</td></tr>
+<tr><td>Q-4</td><td>발표 뒤 유료 리소스 정리(예비 DB 컨테이너, 개인 계정 옛 서버: 11/22에도 응답함)</td></tr>
+<tr><td>Q-5</td><td>낮(10시 이후)에 실제 시각 가게 시계로 전화 주문 한 통 확인</td></tr>
+<tr><td>Q-6</td><td>OwnerBench에서 AgentHan이 낮은 유형(같은 기능 두 번 · 범위 밖) 원인</td></tr>
 </tbody></table>
 
 <h1 class="unnumbered" id="refs">참고</h1>
@@ -308,7 +335,7 @@
 <li>도식 원본: <code>docs/diagrams/*.drawio</code> (draw.io로 열어 고친 뒤 SVG로 다시 내보내고 <code>docs/build_prd.py</code> 실행). 11/21에 지금 구현에 맞게 다시 그렸다</li>
 </ul>
 <table class="changelog">
-<caption><span class="fig-num">[표 16]</span> 변경 이력</caption>
+<caption><span class="fig-num">[표 17]</span> 변경 이력</caption>
 <thead><tr><th>판</th><th>날짜</th><th>바뀐 것</th></tr></thead>
 <tbody><tr><td>v0.1</td><td>2026-11-08</td><td>초안 (5·6차 회의 + 리서치 01~05 + 도식 9개)</td></tr>
 <tr><td>v0.2</td><td>2026-11-08</td><td>기술 스택을 앞으로, CLOVA 호출을 네이티브 REST로, A-4 먼저 제안, 담당 확정, D1·D2 정리, 그림 설명 제거</td></tr>
@@ -317,6 +344,9 @@
 <tr><td>v0.5</td><td>2026-11-21</td><td>운영 서버 사양 표 추가(앱 서버 c2-g3a → c8-g3a, Cloud DB, CLOVA Studio 한도, 속도 측정), CLOVA Studio 서비스 앱(HCX-007 · 005) 승인 · 서비스 키 적용, 리스크 갱신</td></tr>
 <tr><td>v0.6</td><td>2026-11-21</td><td>전화 주문 가게 승인(11/21 멘토링): C-4 · C-6 · 평가에 확인 요청 · 늦춘 수락 · 거절 사유 · 오늘 품절 · 혼합 대기(통화 중 20초 → 문자, 5분 자동 취소, 화면 꺼지면 자동 확정), 평가 시나리오 4개. ADR-0009</td></tr>
 <tr><td>v0.7</td><td>2026-11-21</td><td>11/21 전화 시연 뒤: 전화 메뉴를 비서 메뉴(전화용 가게)로, 통화 중 대기를 없애고 주문 현황 · 손님 취소로(ADR-0010, 0009의 혼합 대기 대체), 쿠폰(최소 주문 금액, 적용 복창 · 권유 · 문의)을 전화 주문에. C-1 · C-4 · C-6 · 평가</td></tr>
-<tr><td>v0.8</td><td>2026-11-21</td><td>PR #44 리뷰 반영: 메뉴·쿠폰이 바뀐 저장만 게시, 메뉴 한 벌마다 벡터 자리, 마지막 메뉴 삭제의 한계, 쿠폰 권유는 첫 복창 전 통화당 한 번(쿠폰 말 답 · 섞인 질문), 통화는 문자를 약속하지 않음. C-4</td></tr></tbody>
+<tr><td>v0.8</td><td>2026-11-21</td><td>PR #44 리뷰 반영: 메뉴·쿠폰이 바뀐 저장만 게시, 메뉴 한 벌마다 벡터 자리, 마지막 메뉴 삭제의 한계, 쿠폰 권유는 첫 복창 전 통화당 한 번(쿠폰 말 답 · 섞인 질문), 통화는 문자를 약속하지 않음. C-4</td></tr>
+<tr><td>v0.9</td><td>2026-11-22</td><td>배포 점검 반영: 가게 시계를 실제 시각으로(<code>PHONE_NOW</code> 제거), 전화 폴백 켬(규칙 NLU · 자막), 인증 없는 비서 API는 시연용으로 받아들임(표 3 · 15 · 16). OwnerBench 비교 실측표(PR #51, 표 14). 테스트 수 갱신(표 1). 그림 7에 TTS 실패 시 자막</td></tr>
+<tr><td>v1.0</td><td>2026-11-22</td><td>서버(7dba81c)·NCP 콘솔과 대조해 고침: 그림 2(서버·DB 사양, 비서 → 전화 메뉴 게시, 서버 안 오픈 모델, NCP 서비스) · 그림 4(에이전트 구조: 루프 · 도구 · 기억 · 환경 · 승인) · 그림 6(RAG 설계 이유) · 그림 7(말 끝 판정 강조, 아이콘)을 다시 그리고 그림 10(도구 선택) · 그림 11(모델 근거) · 그림 12(AI 전화 주문 구조)를 더함. 틀린 내용 수정: TTS 화자는 대성 Pro, STT 메뉴 부스팅은 꺼 둠, 서버 안 오픈 모델에 U2Net, 재배포 뒤 대화 되살리기(리스크 해소), 표 3에 NCP 이용 서비스</td></tr>
+<tr><td>v1.1</td><td>2026-11-22</td><td>그림 13(루틴: 도구 → 루틴 → 기능)을 더함. A-4를 지금 구현에 맞게 고침: 루틴 셋, 사이드카 스위치, 정한 때 비서가 먼저 보고(화면이 열려 있을 때), 루틴 현황 조회(PR #79, 서버 cc3e1fa). Q-2를 화면 밖 알림으로 좁힘</td></tr></tbody>
 </table>
 </div>
