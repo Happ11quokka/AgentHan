@@ -92,6 +92,7 @@ def test_due_report_arrives_once_as_one_assistant_message(tmp_path):
         "text": "정기 보고 꺼짐",
     }
     assert first["messages"] == []
+    assert first["today"] == date.today().isoformat()  # 비서 기준일(화면 쿠폰 블록 기본 기간이 따른다)
 
     saved = turn_on_daily(api, sid)
     assert saved["pending"] == [] and saved["messages"] == []

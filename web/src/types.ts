@@ -159,6 +159,8 @@ export type RoutinesChange = {
 /** review_report·messages·routines: 예전 서버 응답에는 없다. */
 export type View = {
   place: Place;
+  /** 비서 기준일(YYYY-MM-DD). 예전 서버라 모르면 없다. */
+  today?: string;
   pending: Pending[];
   shop?: ShopInfo;
   review_report?: ReviewReport;
