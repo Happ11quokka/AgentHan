@@ -8,7 +8,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { BrandLogo } from '../../components/BrandMark.tsx'
 import { approvalBadge, awaitingText, cancelledByStore } from './approvalBadge.ts'
-import { type CallState, canEndSpeech, canInterrupt } from './callState.ts'
+import { type CallState, canConfirm, canEndSpeech, canInterrupt } from './callState.ts'
 import { nearBottom } from './follow.ts'
 import { endReasonLabel, pickupLabel } from './format.ts'
 import {
@@ -235,6 +235,12 @@ export default function PhonePage() {
             <p className="phone-pickup">
               픽업 {pickupLabel(state.order.order.pickup_time)}
             </p>
+          )}
+          {canConfirm(state) && (
+            // 복창("… 맞으세요?")을 끝까지 듣지 않고 화면의 주문서를 보고 바로 확정한다
+            <button type="button" className="phone-btn phone-btn-confirm" onClick={() => call.confirmOrder()}>
+              이대로 주문하기
+            </button>
           )}
         </section>
       )}

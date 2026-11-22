@@ -167,6 +167,11 @@ _AA_QTY = {"하나": 1, "한": 1, "두": 2, "세": 3}
 # 따뜻하게 달라는 옵션 말 ("따뜻하게", "뜨거운 걸로", "핫으로")
 _HOT_WORDS = re.compile(r"따뜻|따듯|뜨거|뜨겁|따끈|핫|(?i:hot)")
 # 아이스로 달라는 옵션 말 ("아이스로요", "차갑게요", "시원한 걸로")
+# 온도를 바꾸라는 말: 온도 말 + (로·으로·게) + 바꾸다·해 주다
+# ("아이스로 바꿔줘", "따뜻하게 해 주세요")
+_TEMP_CHANGE = re.compile(
+    r"(아이스|차갑게|차가운\s*걸|시원하게|따뜻하게|따듯하게|뜨겁게|뜨거운\s*걸|핫)\s*(?:으로|로|게)?\s*"
+    r"(?:바꿔|바꾸|변경|해\s*줘|해\s*주|해\s*줄|해\s*요|할게|할래|주세요|줘|요$)")
 _ICE_WORDS = re.compile(r"아이스(?:로)?|차갑게|차가운|시원하게|시원한|(?i:iced?)")
 # 픽업 시각을 물었는데 몇 시에 올지 모른다는 말. 가장 빨리 되는 시각을 권한다(`_on_unhandled`)
 _ANY_TIME = re.compile(
@@ -775,6 +780,7 @@ class DialogEngine:
                 turn.nlu_called = True
             acts = self._nlu.parse(text, self.nlu_context())
             acts = self._menu_word_rescue(text, acts)
+            acts = self._temperature_change(text, acts)
             acts = self._pickup_with_done(text, acts, turn)
         if not any(a.type == "add_item" for a in acts):  # 같은 말에서 담으면 붙일 데가 있다
             acts = [self._baseless_option(a) for a in acts]
@@ -3036,6 +3042,30 @@ class DialogEngine:
         self._replace_line(turn, index, replace(line, item=new))
         turn.changed = True
         return True
+
+    def _temperature_change(self, text: str, acts: list[Act]) -> list[Act]:
+        """"아메리카노를 아이스로 바꿔줘": 담은 음료의 따뜻한 것 ↔ 아이스 짝을 바꾸라는 말이면
+        NLU가 무엇으로 냈든 온도 옵션(set_option)으로 본다. 실통화(2026-11-22 call-c8139c699777)
+        에서 NLU가 이 말을 수량 바꾸기로 내서 "아메리카노 한 잔으로 바꿔 드렸어요"라고 하고
+        따뜻한 그대로 두었다. 바꿀 짝이 장바구니에 없으면 그대로 둔다."""
+        if self._state not in (State.ORDERING, State.CONFIRM):
+            return acts
+        said = _TEMP_CHANGE.search(text)
+        if said is None or any(a.type == "set_option" and (
+                _HOT_WORDS.search(a.option_text) or _ICE_WORDS.search(a.option_text))
+                for a in acts):
+            return acts
+        word = said[1]
+        hot = bool(_HOT_WORDS.search(word))
+        names = {m.name_ko for m in self._matcher.available()}
+        if not any((line.item.name_ko.removeprefix("아이스 ") in names
+                    and line.item.name_ko.startswith("아이스 ")) if hot
+                   else f"아이스 {line.item.name_ko}" in names
+                   for line in self._cart.lines):
+            return acts
+        named = next((a for a in acts if a.menu_text), None)
+        return [Act("set_option", menu_text=named.menu_text if named else "",
+                    menu_guess=named.menu_guess if named else "", option_text=word)]
 
     def _iced_variant(self, item: MenuItem, option_text: str) -> MenuItem | None:
         """옵션 말에 "아이스"가 있고 "아이스 ○○" 메뉴가 따로 있으면 그 메뉴. 아니면 None."""
