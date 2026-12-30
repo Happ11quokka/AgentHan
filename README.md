@@ -10,6 +10,7 @@
   <a href="#demo"><img src="https://img.shields.io/badge/%EC%86%8C%EA%B0%9C%20%EC%98%81%EC%83%81-%EB%B0%94%EB%A1%9C%20%EC%9E%AC%EC%83%9D-FF0000?logo=youtube&logoColor=white" alt="소개 영상" /></a>
   <a href="#demo"><img src="https://img.shields.io/badge/%EC%8B%9C%EC%97%B0%20%EC%98%81%EC%83%81-%EB%B0%94%EB%A1%9C%20%EC%9E%AC%EC%83%9D-FF0000?logo=youtube&logoColor=white" alt="시연 영상" /></a>
   <a href="https://211-233-223-99.sslip.io/?naver=0"><img src="https://img.shields.io/badge/%EB%9D%BC%EC%9D%B4%EB%B8%8C%20%EB%8D%B0%EB%AA%A8-211--233--223--99.sslip.io-03C75A?logo=googlechrome&logoColor=white" alt="라이브 데모" /></a>
+  <a href="docs/presentation/AgentHan_최종발표자료.pdf"><img src="https://img.shields.io/badge/%EB%B0%9C%ED%91%9C%EC%9E%90%EB%A3%8C-PDF-EC1C24" alt="최종 발표자료 PDF" /></a>
   <a href="docs/report/AgentHan_기술보고서.docx"><img src="https://img.shields.io/badge/%EA%B8%B0%EC%88%A0%20%EB%B3%B4%EA%B3%A0%EC%84%9C-DOCX-2B579A?logo=microsoftword&logoColor=white" alt="기술 보고서" /></a>
 </p>
 
@@ -192,6 +193,12 @@ FastAPI 앱 하나(`python -m agenthan.serve`)가 사장님 비서 화면(`/`, `
 | 전화: 말 끝 → AI 첫 소리 | 1.6~2.2초 (11/21 서버 실측) | 발표자료 Appendix 2 |
 | 테스트 | pytest 4,424개 · 웹 테스트 497개 통과 | `main` c920c09 기준, [`docs/PRD.md`](docs/PRD.md) §1 |
 
+## Presentation
+
+**[AgentHan 최종 발표자료](docs/presentation/AgentHan_최종발표자료.pdf)** (`docs/presentation/AgentHan_최종발표자료.pdf`, 28쪽)
+
+본문 22쪽과 부록 6쪽(링크 모음, 에이전트·전화 구조, 도구 평가, 모델 선택 근거)입니다. 이 README의 슬라이드 그림은 이 발표자료에서 가져왔습니다.
+
 ## Technical Report
 
 **[AgentHan: 소상공인 업무 에이전트 기술 보고서](docs/report/AgentHan_기술보고서.docx)** (`docs/report/AgentHan_기술보고서.docx`)
@@ -320,11 +327,12 @@ src/agenthan/
 web/                React 사장님 화면 · /phone · /owner
 deploy/phone/       NCP 서버 배포 (Docker Compose + Caddy)
 fixtures/           더미 가게 데이터 (레포·발표·영상은 이것만 쓴다)
-docs/               PRD, 기술 보고서(report/), 도식, ADR, 리서치, 평가 기록
+docs/               PRD, 최종 발표자료(presentation/), 기술 보고서(report/), 도식, ADR, 리서치, 평가 기록
 ```
 
 | 문서 | 내용 |
 |---|---|
+| [`docs/presentation/AgentHan_최종발표자료.pdf`](docs/presentation/AgentHan_최종발표자료.pdf) | 최종 발표자료 (PDF 28쪽) |
 | [`docs/report/AgentHan_기술보고서.docx`](docs/report/AgentHan_기술보고서.docx) | 기술 보고서. 시스템 개요, OwnerBench 벤치마크, planner 방법, 실험 결과 |
 | [`docs/PRD.md`](docs/PRD.md) · [`docs/prd.html`](docs/prd.html) | 기획(PRD). 사람과 코딩 에이전트가 먼저 읽는 문서와 시각화 버전 |
 | [`docs/diagrams/`](docs/diagrams/) | 구조·흐름 도식 (draw.io 원본 + PNG/SVG) |
